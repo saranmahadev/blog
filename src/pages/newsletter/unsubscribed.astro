@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Unsubscribed | Drafted"
+  description="You have been unsubscribed from Drafted emails and will not receive new posts by email. You can subscribe again at any time."
+  noindex
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Newsletter', path: '/newsletter/' },
+    { name: 'Unsubscribed', path: '/newsletter/unsubscribed/' },
+  ]}
+>
+  <div class="shell page">
+    <header class="page-header">
+      <p class="eyebrow">Newsletter</p>
+      <h1>You are unsubscribed</h1>
+      <p>No more emails from Drafted. The site and its RSS feed stay open whenever you want to read.</p>
+    </header>
+    <div class="column">
+      <p>Changed your mind? <a href="/newsletter/">Subscribe again</a>.</p>
+    </div>
+  </div>
+</BaseLayout>

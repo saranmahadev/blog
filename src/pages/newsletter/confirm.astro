@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Confirm subscription | Drafted"
+  description="Confirm your subscription to Drafted to start receiving new posts by email."
+  noindex
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Newsletter', path: '/newsletter/' },
+    { name: 'Confirm', path: '/newsletter/confirm/' },
+  ]}
+>
+  <div class="shell page">
+    <header class="page-header">
+      <p class="eyebrow">Newsletter</p>
+      <h1>Confirm your subscription</h1>
+      <p>Press the button to start receiving new posts from Drafted by email.</p>
+    </header>
+    <div class="column">
+      <form class="action-form" method="post" action="/api/confirm" data-token>
+        <input type="hidden" name="t" value="" />
+        <button type="submit">Confirm subscription</button>
+        <p class="subscribe-message" role="alert" data-message hidden></p>
+      </form>
+      <noscript><p class="subscribe-note">This page needs JavaScript to read the link from your email.</p></noscript>
+    </div>
+  </div>
+  <script>
+    import '../../scripts/newsletter.ts';
+  </script>
+</BaseLayout>

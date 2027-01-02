@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Check your email | Drafted"
+  description="One more step: open the confirmation email from Drafted and confirm your subscription to start receiving new posts."
+  noindex
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Newsletter', path: '/newsletter/' },
+    { name: 'Check your email', path: '/newsletter/check-email/' },
+  ]}
+>
+  <div class="shell page">
+    <header class="page-header">
+      <p class="eyebrow">Newsletter</p>
+      <h1>Check your email</h1>
+      <p>If the address is valid, a confirmation link is on its way from Saran Mahadev. It works for 3 days.</p>
+    </header>
+    <div class="column">
+      <p>Nothing arrived after a few minutes? Look in your spam folder, or <a href="/newsletter/">try again</a>.</p>
+    </div>
+  </div>
+</BaseLayout>

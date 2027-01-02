@@ -1,0 +1,84 @@
+/* Newsletter sign-up form and the pages around it */
+
+.subscribe {
+  position: relative;
+  max-width: 34rem;
+}
+
+.subscribe-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.subscribe-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.subscribe input[type='email'] {
+  flex: 1;
+  min-width: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+}
+
+.subscribe button,
+.action-form button {
+  padding: 0.8rem 1.4rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.subscribe button:disabled,
+.action-form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.subscribe input:focus-visible,
+.subscribe button:focus-visible,
+.action-form button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Bots fill this in; people never see it. */
+.subscribe-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.subscribe-note {
+  margin: 0.75rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.subscribe-message {
+  margin: 0.75rem 0 0;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.action-form {
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 30rem) {
+  .subscribe-row {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubscribeForm from '../../components/SubscribeForm.astro';
+
+const description = 'Get new Drafted posts by email. Long-form writing on AI, software and systems from Saran Mahadev, with no spam and one-click unsubscribe.';
+---
+
+<BaseLayout
+  title="Newsletter | Drafted"
+  description={description}
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Newsletter', path: '/newsletter/' },
+  ]}
+>
+  <div class="shell page">
+    <header class="page-header">
+      <p class="eyebrow">Newsletter</p>
+      <h1>New posts, by email</h1>
+      <p>One short email when a new post is published. The same writing as the site, delivered to your inbox.</p>
+    </header>
+    <div class="column">
+      <SubscribeForm />
+      <p class="subscribe-note">Prefer a feed reader? <a href="/rss.xml">Subscribe with RSS</a> instead.</p>
+    </div>
+  </div>
+  <script>
+    import '../../scripts/newsletter.ts';
+  </script>
+</BaseLayout>
