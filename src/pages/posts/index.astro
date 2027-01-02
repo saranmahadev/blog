@@ -58,7 +58,10 @@ const years = [...new Set(posts.map(({ data }) => data.publishedAt.getFullYear()
           </section>
         ))
       ) : (
-        <p class="empty-state">No published posts yet. Add one in <a href="/keystatic">Keystatic</a>.</p>
+        <p class="empty-state">
+          No published posts yet.
+          {import.meta.env.DEV && <>Add one in <a href="/keystatic/">Keystatic</a>.</>}
+        </p>
       )
     }
   </div>
