@@ -44,6 +44,11 @@ for (const file of pages) {
     if (!noindex) fail('404 page should be noindex');
     continue;
   }
+  // Newsletter action pages (confirm, unsubscribe, ...) are deliberately noindex and not in the sitemap.
+  if (noindex && /^\/newsletter\/[^/]+\/$/.test(path)) {
+    if (canonical !== `${site}${path}`) fail(`${path}: canonical is ${canonical}, expected ${site}${path}`);
+    continue;
+  }
   indexable.push(`${site}${path}`);
 
   if (title.length < 10 || title.length > 62) warn(`${path}: title is ${title.length} chars (aim for 10-60): "${title}"`);

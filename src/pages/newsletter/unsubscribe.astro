@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Unsubscribe | Drafted"
+  description="Unsubscribe from Drafted emails. You will stop receiving new posts by email as soon as you press the button."
+  noindex
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Newsletter', path: '/newsletter/' },
+    { name: 'Unsubscribe', path: '/newsletter/unsubscribe/' },
+  ]}
+>
+  <div class="shell page">
+    <header class="page-header">
+      <p class="eyebrow">Newsletter</p>
+      <h1>Unsubscribe</h1>
+      <p>Press the button and you will stop receiving emails from Drafted.</p>
+    </header>
+    <div class="column">
+      <form class="action-form" method="post" action="/api/unsubscribe" data-token>
+        <input type="hidden" name="t" value="" />
+        <button type="submit">Unsubscribe</button>
+        <p class="subscribe-message" role="alert" data-message hidden></p>
+      </form>
+      <noscript><p class="subscribe-note">This page needs JavaScript to read the link from your email.</p></noscript>
+    </div>
+  </div>
+  <script>
+    import '../../scripts/newsletter.ts';
+  </script>
+</BaseLayout>

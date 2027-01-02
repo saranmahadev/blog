@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Subscription confirmed | Drafted"
+  description="You are subscribed to Drafted. New posts will arrive by email, and every email has a one-click unsubscribe link."
+  noindex
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Newsletter', path: '/newsletter/' },
+    { name: 'Confirmed', path: '/newsletter/confirmed/' },
+  ]}
+>
+  <div class="shell page">
+    <header class="page-header">
+      <p class="eyebrow">Newsletter</p>
+      <h1>You are subscribed</h1>
+      <p>Thank you. The next new post will arrive in your inbox.</p>
+    </header>
+    <div class="column">
+      <p>Meanwhile, read the <a href="/posts/">archive</a>. Replies to any email come straight to me.</p>
+    </div>
+  </div>
+</BaseLayout>
