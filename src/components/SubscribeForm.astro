@@ -6,7 +6,7 @@ interface Props {
 const { id = 'subscribe-email' } = Astro.props;
 ---
 
-<form class="subscribe" method="post" action="/api/subscribe" data-subscribe>
+<form class="subscribe" method="post" action="/api/subscribe" data-subscribe data-astro-reload>
   <label class="subscribe-label" for={id}>Email address</label>
   <div class="subscribe-row">
     <input id={id} type="email" name="email" required autocomplete="email" inputmode="email" placeholder="you@example.com" />

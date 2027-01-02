@@ -23,7 +23,8 @@ const setup = () => {
   // Error sent back from the server after a plain HTML form post.
   if (error) {
     const form = document.querySelector('[data-subscribe], [data-token]');
-    if (form) show(form, MESSAGES[error] ?? MESSAGES.expired!);
+    // On the confirm and unsubscribe pages an error always means the emailed link, never the address.
+    if (form) show(form, form.matches('[data-token]') ? MESSAGES.expired! : (MESSAGES[error] ?? MESSAGES.expired!));
   }
 
   // Confirm and unsubscribe pages: the emailed link carries the token in ?t=, the button posts it.
