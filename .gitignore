@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# newsletter: local service-account keys and emulator data
+*-service-account*.json
+firebase-debug.log
+.firebase/
