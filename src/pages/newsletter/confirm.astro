@@ -19,7 +19,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <p>Press the button to start receiving new posts from Drafted by email.</p>
     </header>
     <div class="column">
-      <form class="action-form" method="post" action="/api/confirm" data-token>
+      <form class="action-form" method="post" action="/api/confirm" data-token data-astro-reload>
         <input type="hidden" name="t" value="" />
         <button type="submit">Confirm subscription</button>
         <p class="subscribe-message" role="alert" data-message hidden></p>

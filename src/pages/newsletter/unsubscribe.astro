@@ -19,7 +19,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <p>Press the button and you will stop receiving emails from Drafted.</p>
     </header>
     <div class="column">
-      <form class="action-form" method="post" action="/api/unsubscribe" data-token>
+      <form class="action-form" method="post" action="/api/unsubscribe" data-token data-astro-reload>
         <input type="hidden" name="t" value="" />
         <button type="submit">Unsubscribe</button>
         <p class="subscribe-message" role="alert" data-message hidden></p>
