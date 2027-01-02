@@ -1,0 +1,106 @@
+---
+title: "The Boring Parts That Matter"
+description: "SEO, files for AI agents, security headers and git hooks: the unglamorous checks that make Drafted findable, safe and hard to break by accident."
+publishedAt: 2026-11-24
+series: building-drafted
+order: 7
+coverWord: "Checks"
+tags:
+  - Building Drafted
+  - Security
+  - SEO
+draft: false
+---
+
+Nobody reads a blog because of its security headers. Nobody leaves because of a missing canonical tag, either, because they never got that far: the page simply did not show up where they were looking.
+
+This is the work that stays invisible when it goes right. It is also where a lot of the difference between "a site" and "a site you can rely on" lives.
+
+## Being findable
+
+Search engines and feed readers need to be told things plainly. Drafted's build produces:
+
+- **A canonical address** on every page, so one page has exactly one identity.
+- **A sitemap** with a last-modified date for each URL, taken from the post's own date.
+- **RSS and JSON feeds**, so people can follow without an account.
+- **Structured data**, a machine-readable description of each page (the author, the site, the breadcrumb trail and, for posts, the article itself).
+- **Share images** for every post, as the last post explained.
+
+None of that is clever. The point is that it is automatic, so it never depends on my remembering.
+
+## Being readable by AI agents
+
+More and more people ask an assistant a question and let it read pages on their behalf. I decided to make that easy and to say clearly what is allowed.
+
+| File | What it does |
+| --- | --- |
+| `/robots.txt` | Names the search and AI crawlers one by one, and states the policy |
+| `/llms.txt` | A short, curated map of the site for language-model agents |
+| `/llms-full.txt` | Every post, concatenated as clean text |
+| `/posts/<slug>.md` | Each post as standalone Markdown with metadata on top |
+
+Permitting AI systems to read and learn from public posts is a **choice, not a default**, and it is mine to make for my own writing. The policy is written down in `robots.txt` and in the site's terms, so nobody has to guess.
+
+## Being safe
+
+A static site has a small attack surface, and the job is to keep it small. The hosting configuration sends a set of security headers on every response: no framing of the site inside other pages, no guessing of content types, a strict referrer policy and HTTPS only.
+
+The most interesting one is the **Content Security Policy** (CSP), a rule that tells the browser which scripts it may run. Drafted's says, roughly: only scripts from this site, plus a specific list of inline scripts identified by their hash.
+
+A **hash** is a fingerprint of a script's exact text. If someone injected a different script, its fingerprint would not be on the list, and the browser would refuse to run it.
+
+There is one problem: the inline scripts change whenever the site changes. So a small script runs after every build, computes the hashes from the real pages and writes them into `firebase.json`. The policy is always generated from what was actually built, never copied by hand.
+
+It is also honest about its exceptions, each with a reason:
+
+- `'wasm-unsafe-eval'` is allowed because the search tool runs on WebAssembly.
+- Inline **styles** are allowed because the diagram library injects a style block into each diagram.
+
+## The security gate
+
+All of that is enforced by a script that inspects the build and blocks a release if anything fails:
+
+| Check | What it guards against |
+| --- | --- |
+| `security.txt` | An expired or malformed way for researchers to contact me |
+| Headers and CSP | A missing header, or a policy that allows `unsafe-eval` or wildcards |
+| Inline scripts | A script the policy would block, found before readers find it |
+| Build contents | Source maps, secrets, editor files, or loading from other origins |
+| Secrets scan | Private keys, tokens or `.env` files in the repository |
+| Dependencies | High or critical vulnerabilities in what the site ships |
+
+## Where the checks run
+
+Running every check in cloud CI is the usual answer. I chose to run them on my own machine, in two Git hooks, and to keep just one check in the cloud.
+
+```mermaid
+flowchart LR
+  accTitle: Where each check runs
+  accDescr: On git commit, a pre-commit hook runs the type check, build, link and SEO audits and the security gate. On git push, a pre-push hook builds fresh and runs the gate with the dependency audit. In CI, the site is built, the gate runs again, and the result is deployed.
+  A[git commit] --> B[Pre-commit hook: types, build, link and SEO audits, gate]
+  B --> C[git push]
+  C --> D[Pre-push hook: fresh build, gate with audit]
+  D --> E[CI: build, gate, deploy]
+```
+
+*Most of the checking happens before anything leaves my machine.*
+
+The checks take about fifteen seconds, and you can run them by hand:
+
+```bash
+npm run release:prepare   # type check, build, audits and the security gate
+```
+
+The hooks switch themselves on when the project is installed: a `prepare` script points Git at the `.githooks` folder.
+
+The audits themselves are strict in useful ways. Every page needs a description of 70 to 160 characters, exactly one main heading, a canonical link and share metadata. A link checker walks every internal link on the site. If any of it fails, the commit is blocked.
+
+## The limitation I accepted
+
+If I skip the hooks with `--no-verify`, the link and SEO audits do not run in CI. Only the security gate does, on purpose: skipping the hooks must never be a way to ship something unsafe. But a broken link could slip through.
+
+I accepted that trade knowingly, because the alternative was slower feedback on every change. It is also why I would rather tell you about it than hide it.
+
+**Boring work done automatically is a gift to your future, tired self.**
+
+With the checks in place, the only thing left was to ship it.

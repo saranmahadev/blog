@@ -1,0 +1,73 @@
+---
+title: "The Detours: Every Way to Build a Blog"
+description: "A map of the main ways to build a blog, from site builders to servers and frameworks, and the three questions that sorted them for me."
+publishedAt: 2026-11-10
+series: building-drafted
+order: 3
+coverWord: "Detours"
+tags:
+  - Building Drafted
+  - Architecture
+draft: false
+---
+
+"Build your own blog" sounds like one task. It is actually a fork in the road that splits again every hundred metres.
+
+If you search for it, you find people who swear by a site builder, people who swear by a database-backed CMS, people who would never leave a static site generator, and people who built theirs in the framework they happen to use at work. Everyone is right about their own situation.
+
+This post is a map of those routes. Nobody can build the same blog six times, so treat it as a map and not as a benchmark.
+
+## The main routes
+
+A **CMS** is a content management system: software with an admin screen where you write and publish. A **static site generator** turns a folder of text files into plain web pages ahead of time, so there is nothing to run when a reader arrives.
+
+| Route | You write in | What runs it | It is good at | It costs you |
+| --- | --- | --- | --- | --- |
+| Site builders | A visual editor | The vendor's servers | Looking decent in an afternoon | Control and portability |
+| Server CMS (WordPress, Ghost) | An admin screen | An app plus a database on a server | Rich editing, plugins, themes | Hosting, updates and a security surface to keep patched |
+| Classic static generators (Jekyll, Hugo, Eleventy) | Markdown files | Nothing, after the build | Speed, simplicity, cheap hosting | Modern tooling and component reuse can feel thin |
+| React meta-frameworks (Next.js and similar) | Components and content | A build, and often a server | Huge flexibility, app-like features | A lot of machinery for a reading site |
+| Astro | Markdown or MDX, plus components | Nothing, after the build | Content sites that ship little JavaScript | Less suited to highly interactive apps |
+
+Those summaries are deliberately blunt. Every tool in the table can be stretched to do the job of another, and the edges keep moving as they release new versions.
+
+## Three questions that sorted them
+
+After a while, the tools stopped being the interesting part. Three questions kept coming back, and each one removed options.
+
+### 1. Does something have to be running when a reader arrives?
+
+A server and a database mean updates, backups, monitoring and a bigger attack surface. For a blog whose pages change a few times a week, doing that work on every request is effort spent on a problem I do not have. If I could build the pages once and hand out plain files, most of that risk simply disappears.
+
+### 2. Where do the words live?
+
+If the content sits inside a database, it is tied to that software and its schema. If it sits in files, I can read it in any editor, version it, search it and move it. This is the same idea as the portability test from the last post, applied to tooling.
+
+### 3. How much JavaScript does a reader have to download?
+
+A post is mostly text. Some tools send a large application to the browser first and only then draw the text. That can be fine for an app. For something you read, it is pure overhead, and every kilobyte is a reason for someone to leave.
+
+```mermaid
+flowchart TD
+  accTitle: Three questions that narrow the options
+  accDescr: A flow showing that wanting no server leaves static approaches, wanting content as files leaves generators that read Markdown, and wanting little JavaScript for readers leaves content-focused frameworks.
+  A[All the ways to build a blog] --> B{Need a server running per reader?}
+  B -->|No| C{Content as plain files?}
+  B -->|Yes| X[Server CMS]
+  C -->|Yes| D{Little JavaScript for readers?}
+  C -->|No| Y[Database-backed options]
+  D -->|Yes| E[Content-focused static framework]
+  D -->|No| Z[Other static generators and app frameworks]
+```
+
+*Each answer closes some doors. The path I wanted ended at the bottom left.*
+
+## What the detours were for
+
+It is tempting to see a detour as wasted time. I see them as the way to learn what you care about, because you only find your real requirements by running into the ones you did not know you had.
+
+Mine turned out to be: **no server, plain files, little JavaScript, and a good experience writing with diagrams and code.** A tool can be excellent and still be wrong for those four things.
+
+**Every tool is an answer to someone's question. The work is finding out which question you are asking.**
+
+That left a short list, and one tool near the top of it. Next, why that was Astro.

@@ -1,0 +1,104 @@
+---
+title: "Ending Up at Astro"
+description: "Why Astro fit a blog with no server, plain files and little JavaScript, and the one build failure that convinced me its content collections were worth it."
+publishedAt: 2026-11-13
+series: building-drafted
+order: 4
+coverWord: "Astro"
+tags:
+  - Building Drafted
+  - Astro
+draft: false
+---
+
+Here is a small failure that made me trust a tool.
+
+A blog can have series: groups of posts read in order. Every post names the series it belongs to. Now imagine you misspell one of those names. On most setups, nothing happens. The build passes, the site deploys, and a post quietly vanishes from its series. You find out weeks later, if at all.
+
+In Drafted, that typo stops the build with an error that names the file. It is the kind of thing that makes a project feel solid, and it is a direct result of how Astro treats content.
+
+## What Astro is, in one minute
+
+**Astro** is a web framework built for content-focused sites. You write pages and components, and at build time Astro turns everything into plain HTML and CSS. By default it sends no JavaScript to the reader. When a part of a page does need interactivity, you can opt that one piece in.
+
+That default is the opposite of many frameworks, and it matches the third question from the last post almost exactly.
+
+## What I needed, and what answered it
+
+| I needed | Astro's answer |
+| --- | --- |
+| No server at runtime | A static build: the output is a folder of files |
+| Content in plain files | Markdown and MDX (Markdown that can use components) |
+| Mistakes caught early | Content collections with a typed schema |
+| Little JavaScript | HTML first, scripts only where I add them |
+| Good addresses | One setting to make every URL end in a slash |
+| Feeds and a sitemap | Official integrations for RSS and sitemaps |
+
+## Content collections: the part that sold me
+
+A **content collection** is a folder of content files plus a **schema**, a description of the fields every file must have and what type each one is. Astro validates the files against it on every build.
+
+This is a trimmed version of the schema for posts:
+
+```ts
+const posts = defineCollection({
+  loader: glob({ base: './src/content/posts', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    publishedAt: z.coerce.date(),
+    // A typo in the series slug fails the build instead of silently dropping the post.
+    series: reference('series').nullish(),
+    draft: z.boolean().default(false),
+  }),
+});
+```
+
+Three things in there do real work:
+
+- `z.coerce.date()` turns `2026-11-13` in a file into a proper date, or fails if it is not one.
+- `reference('series')` is the guard from the opening story. The value must point at a series that exists.
+- `draft` defaults to `false`, and draft posts are filtered out before the site is built.
+
+**Catch the mistake where it is cheapest: at build time, on your own machine.**
+
+## The build, end to end
+
+```mermaid
+flowchart LR
+  accTitle: From files to a live site
+  accDescr: Markdown files and components go into the Astro build, which validates them and produces static HTML. A search index is built from that HTML, and the result is a folder of static files ready to host.
+  A[MDX files and components] --> B[Astro build]
+  B --> C[Validated static HTML]
+  C --> D[Search index]
+  D --> E[dist folder]
+```
+
+*Everything a reader receives is prepared before they arrive.*
+
+The build script for this site is short enough to read in one line: `astro build && pagefind --site dist && node scripts/build-headers.mjs`. Astro produces the pages, Pagefind indexes them for on-site search, and a small script of mine writes security headers. Later posts return to that last step.
+
+Two settings in `astro.config.mjs` shape how the whole site feels:
+
+```js
+export default defineConfig({
+  site,
+  // One URL per page: every internal link, canonical tag and sitemap entry ends in a slash.
+  trailingSlash: 'always',
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+});
+```
+
+`trailingSlash: 'always'` gives every page exactly one address. Prefetching on hover means a page is often already loaded by the time you click, which makes a static site feel instant.
+
+## The honest limits
+
+- **Astro is not for everything.** If your site is really an application, with accounts and live data, a framework built around that will serve you better.
+- **Frameworks move.** This site runs on a recent major version, and upgrading is a chore I signed up for.
+- **Static means rebuilds.** Publishing is not a button inside a live system. It is a build followed by a deploy. I think that is a feature, and the last post shows why, but it is a different rhythm from a CMS.
+
+## And the other things
+
+Astro is the centre of the setup, but a blog is more than a framework. Around it sit a local editor called Keystatic, a search index, a tool that draws share images, and a hosting service. Each was its own small decision.
+
+The first of them, and the most important one for daily life, is how the posts are stored and edited. That is next.

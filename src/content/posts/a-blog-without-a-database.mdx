@@ -1,0 +1,126 @@
+---
+title: "A Blog Without a Database"
+description: "Drafted keeps every post as a plain file in Git and edits them with Keystatic, a local editor that never ships to readers. Here is how it works."
+publishedAt: 2026-11-17
+series: building-drafted
+order: 5
+coverWord: "Files"
+tags:
+  - Building Drafted
+  - Keystatic
+draft: false
+---
+
+Ask most people where a blog's posts are stored and they will say "in a database". For Drafted, the honest answer is a folder.
+
+Every post is a text file. Every series is a text file. The legal pages are text files. There is no database to back up, migrate or patch, because there is no database.
+
+## What a post actually is
+
+```md
+---
+title: "A clear post title"
+description: "A concise summary for listings and search results."
+publishedAt: 2026-11-17
+series: building-drafted
+order: 5
+tags:
+  - Building Drafted
+draft: false
+---
+
+The first paragraph of the post starts here, in plain Markdown.
+```
+
+The block between the two lines of dashes is **frontmatter**: structured fields about the post. Below it is the writing itself. That is the entire format.
+
+Here is where things live:
+
+| What | Where |
+| --- | --- |
+| Posts | `src/content/posts/*.mdx` |
+| Series | `src/content/series/*.mdx` |
+| Legal pages | `src/content/legal/*.mdx` |
+
+A post joins a series with one line, `series:`, and takes its position with `order:`. If a post has no order, the series falls back to publish date.
+
+## Git is the history
+
+Because the content is plain text in a Git repository, I get things a database makes me work for:
+
+- **Version history for free.** Every edit to every post is recorded, with a message saying why.
+- **Diffs.** I can see exactly which sentence I changed.
+- **Backups.** Every clone of the repository is a complete copy of the blog.
+- **Review.** A change to a post can go through a pull request like any other change.
+
+And the portability test from earlier passes without effort. If I ever moved the blog, I would be moving a folder.
+
+## But I do not want to hand-edit YAML
+
+Fair. Nobody enjoys remembering the exact spelling of a field name. That is what **Keystatic** is for.
+
+Keystatic is an editor that reads and writes those same files. You get forms for the title, description, date and tags, a rich-text area for the body, a dropdown for the series, and nothing else in between. It saves straight to the files, so what you see in the editor and what sits in the repository are never different things.
+
+This is the part of its configuration that describes a post's fields:
+
+```ts
+export default config({
+  storage: { kind: 'local' },
+  collections: {
+    posts: collection({
+      label: 'Posts',
+      slugField: 'title',
+      path: 'src/content/posts/*',
+      format: { contentField: 'content' },
+      schema: {
+        title: fields.slug({ name: { label: 'Title' } }),
+        publishedAt: fields.date({ label: 'Published date' }),
+        series: fields.relationship({ label: 'Series', collection: 'series' }),
+        draft: fields.checkbox({ label: 'Draft', defaultValue: true }),
+        content: fields.mdx({ label: 'Content' }),
+      },
+    }),
+  },
+});
+```
+
+Note `storage: { kind: 'local' }`. The editor works on the files on my own machine. There is no login, no hosted service and nothing to hack, because it is not there for anyone else to reach.
+
+## The editor never reaches readers
+
+In `astro.config.mjs`, Keystatic is only switched on when the site is not in production mode:
+
+```js
+const enableKeystatic = process.env.NODE_ENV !== 'production';
+```
+
+So the editor exists only at the `/keystatic` address of my own development server while I write, and the production build does not contain it at all. What readers get is the same static output as before. The tool that makes writing comfortable is, by design, absent from the thing that is exposed.
+
+```mermaid
+flowchart LR
+  accTitle: How a post gets from the editor to readers
+  accDescr: Writing in Keystatic or a text editor changes MDX files. Those are committed to Git, built by Astro into static pages, and served to readers. Keystatic is only part of the local writing step.
+  A[Keystatic or a text editor] --> B[MDX file]
+  B --> C[Git commit]
+  C --> D[Astro build]
+  D --> E[Static pages for readers]
+```
+
+*Keystatic lives at the start of this line and nowhere near the end of it.*
+
+**The safest part of a system is the part that does not exist in production.**
+
+## What I gave up
+
+I would be overselling if I did not list the trade-offs.
+
+- **No comments.** A static site has nowhere to store them. People can reach me by email, and I would rather have a thoughtful email than a crowded thread.
+- **No scheduled publishing.** A post goes live when it is built and deployed. The `draft` flag controls what is in the build, and dates are just dates.
+- **One author, one machine.** Local storage suits one person. A team would want a different setup.
+- **Publishing is a deploy.** There is no "save and it is live". I come back to why that is a strength in the final post.
+
+## Guardrails
+
+A folder of files is flexible, which is another way of saying it is easy to break. The schema from the previous post is what keeps it honest: every field is validated on every build, so a missing description or a misspelled series stops the process before a reader could ever see a problem.
+
+Files give me ownership. The schema gives me confidence. Next, the part that is entirely about taste: what Drafted looks like.

@@ -1,0 +1,149 @@
+---
+title: "Building a Newsletter Into a Static Blog"
+description: "A static blog cannot store an email address. Here is how Drafted got a newsletter that asks twice, stores little and lets people leave in one click."
+publishedAt: 2027-01-05
+coverWord: "Letter"
+tags:
+  - Newsletter
+  - Architecture
+draft: false
+---
+
+A reader reads the end of a post, likes it, types an email address into a box and presses **Subscribe**.
+
+Now the awkward part. Drafted is a folder of plain files that was turned into web pages before anyone arrived. It has no server, no database and nothing that runs when a reader shows up. So where does that email address go?
+
+This post is the answer, and the reasoning behind it.
+
+## Why I built a newsletter at all
+
+I have a universe: the writing, the videos, the things I build and teach. What I am not interested in is chasing anyone through it. No constant nudging, no ads, no spam. I am here to offer value.
+
+But to know what I am offering, I needed a medium. A blog is a pile of posts, and a pile does not tell you what the whole is worth. A letter has to be something. It has a beginning and an end, it arrives when it arrives, and it has to earn the few minutes someone gives it. So I built the newsletter.
+
+**A newsletter is the one place where I have to decide what my work adds up to.**
+
+That is also why the issues are their own writing and not a digest of blog posts. The site's tagline for it says the same thing: ideas, technology and perspectives from my universe.
+
+## The moving parts
+
+A static site can still talk to a small piece of backend. Mine is deliberately tiny.
+
+```mermaid
+flowchart LR
+  accTitle: How a subscription travels
+  accDescr: The reader's browser posts the form to the site's own address. A hosting rewrite passes it to one cloud function. The function records the subscriber in a database and asks Brevo to send a confirmation email, which reaches the reader.
+  A[Reader's browser] -->|form post to /api| B[Hosting rewrite]
+  B --> C[One cloud function]
+  C --> D[(Subscriber database)]
+  C --> E[Brevo email service]
+  E -->|confirmation email| A
+```
+
+*The whole backend is one function, one database and one email service.*
+
+Three choices keep it small:
+
+- **One function behind one address.** Everything lives under `/api`, served from the same domain as the site. Because the browser never talks to another origin, the strict security policy from [the checks post](/posts/the-boring-parts-that-matter/) did not need a single change.
+- **A database no browser can reach.** The rules deny every read and write from a web page. Only the function, running with server credentials, can touch subscribers.
+- **Email through an API.** Brevo sends the messages, so I do not run a mail server.
+
+And if JavaScript is switched off, nothing breaks. The form is a plain HTML form that posts to the same address and lands on a result page.
+
+## Asking twice, on purpose
+
+Anyone can type anyone's address into a box. **Double opt-in** means the sign-up is not real until the owner of that address confirms it from their own inbox.
+
+```mermaid
+flowchart LR
+  accTitle: The life of a subscriber
+  accDescr: A new subscriber is pending until they confirm, and then becomes active. An active subscriber can unsubscribe, and can later subscribe again. A bounce or a spam complaint makes an address suppressed, and it is never mailed again.
+  P[pending] -->|presses confirm| A[active]
+  A -->|unsubscribes| U[unsubscribed]
+  U -->|subscribes again| P
+  P -->|bounce or complaint| S[suppressed]
+  A -->|bounce or complaint| S
+```
+
+*Four states. The last one has no way out.*
+
+Each step is small, but each has a reason:
+
+| Step | What happens | Why |
+| --- | --- | --- |
+| Subscribe | The address is saved as `pending` along with the exact wording the reader agreed to | A record of consent, not just an address |
+| Email | One sentence and one link, valid for 3 days | Short enough to read and hard to miss |
+| Link | Opens a page with a **Confirm** button | See below |
+| Confirm | The button posts, and the subscriber becomes `active` | Only a person pressing a button confirms |
+
+The button matters more than it looks. Some mail systems open every link in an email to scan it for danger. If opening the link were enough to confirm, a scanner could sign someone up. So the link only lands on a page, and confirming needs a deliberate press. The same is true of unsubscribe.
+
+## Storing less
+
+Every piece of data I keep is something I must protect, so I tried to keep very little.
+
+| I keep | I avoid keeping |
+| --- | --- |
+| The address, and its status | Anything about what a reader clicked or read on the site |
+| The consent wording and the time it was given | A plain IP address |
+| A short keyed hash of the IP | A session or a login |
+
+The IP hash is enough to notice abuse and useless as personal data. Sign-up attempts are limited to 10 per IP per hour, counted in small records that expire on their own.
+
+The links in emails carry a **signed token**, which is a way to prove a link is genuine without looking anything up:
+
+```ts
+// <subscriberId>.<expiry>.<signature>
+export function signToken(secret, purpose, id, ttlMs = 0) {
+  const expires = ttlMs ? Date.now() + ttlMs : 0;
+  return `${id}.${expires}.${mac(secret, `${purpose}.${id}.${expires}`)}`;
+}
+```
+
+The signature is made with a secret only the function knows. Change any part of the token and the signature stops matching, so a link cannot be forged or edited. Confirm links expire after three days. Unsubscribe links never do, because someone will press one in an email from a year ago, and it must still work.
+
+A few smaller habits, each one cheap:
+
+- **A hidden field.** People never see it, bots fill it in. A bot gets a friendly "sent" and nothing happens.
+- **The same answer every time.** Subscribing with an address that is already on the list looks identical to a new one, so nobody can use the form to discover who is subscribed.
+- **Identity without the address.** A subscriber's record is named by a hash of the address, so one address can only ever be one record.
+
+## Leaving should be easy
+
+If I want to offer value and not pressure, leaving has to cost nothing.
+
+- **The page.** Every email's unsubscribe link goes to a page with one button.
+- **One click in the mail app.** The standard for this (RFC 8058) lets a mail app unsubscribe someone without opening a page at all. The function understands that request too.
+- **Bounces and complaints.** Brevo tells the function when an address bounces or someone marks a message as spam. Those addresses become `suppressed`, a state that nothing can undo, because an address that complained must never be mailed again, whatever anyone clicks later.
+
+The link from Brevo to the function is protected by a shared secret, compared in constant time, so a stranger cannot mark your subscribers as suppressed.
+
+## The bug that taught me something
+
+The first version of the confirm page said the address was invalid. The address was fine. The form post never arrived properly.
+
+Astro has a page router that makes navigation feel instant by intercepting links and forms. It intercepted the form and sent it in a format the function did not read, so the token went missing. The fix was one attribute telling the router to leave these forms alone:
+
+```html
+<form method="post" action="/api/confirm" data-astro-reload>
+```
+
+And the error text now blames the right thing: on pages that take a token, it says the link is invalid or expired, never the address.
+
+## The reading side, without the nagging
+
+The issues live on the site in a two-pane inbox, with the list on the left and the latest issue open on the right. Sign-up shows up in a few places: a slim strip at the top of a post, a card at the end, and a modal.
+
+Given why I built this, the modal is the part I was most careful with. On a post it appears once, after you are more than halfway through or have stayed a minute, never if you have already subscribed, and not again for two weeks after it was shown. I would rather lose a sign-up than get in someone's way.
+
+## What I gave up, and what comes next
+
+- **Some sign-ups.** Asking twice loses people who never press confirm. I accept that, because everyone left on the list chose to be there.
+- **Some simplicity.** The site now has a small backend with three secrets to keep and a database to watch. That is more than "a folder of files", and it is worth saying so.
+- **Shared networks.** A limit of 10 per hour per address is fine for people and could catch a busy office.
+
+Everything above is about the list: getting people onto it safely, keeping it clean and letting them leave. Sending an issue out to that list is its own piece of work, and it gets its own post.
+
+The latest issue is on the [newsletter page](/newsletter/). It is written to be worth the few minutes.
+
+**I did not build a newsletter to reach more people. I built it to have something worth handing them.**
