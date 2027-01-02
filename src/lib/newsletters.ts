@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { toneFor } from './posts';
 
 export type Issue = CollectionEntry<'newsletters'>;
 
@@ -14,7 +15,13 @@ export async function getIssues(): Promise<Issue[]> {
   return issues.sort((a, b) => b.data.issue - a.data.issue);
 }
 
-export const issuePath = (issue: Issue) => `/newsletter/${issue.id}/`;
+/** An issue's colour, as for posts, but never the orange of the masthead it sits beside. */
+export const issueTone = (issue: Issue) => {
+  const tone = toneFor(issue.id);
+  return tone === 'tone-0' ? 'tone-4' : tone;
+};
+
+export const issuePath =(issue: Issue) => `/newsletter/${issue.id}/`;
 
 /** "Issue 007": the short label used on cards, covers and in the email subject. */
 export const issueLabel = (issue: Issue) => `Issue ${String(issue.data.issue).padStart(3, '0')}`;

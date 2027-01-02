@@ -49,7 +49,8 @@ const openModal = () => {
 
 const closeModal = () => modal()?.close();
 
-// Registered once: module scripts are not re-run when the page router swaps the body.
+// Registered once: module scripts are not re-run when the page router swaps the body. It listens in the capture phase,
+// ahead of the router, so a link that opens the modal (the header button) is not also followed as a navigation.
 document.addEventListener('click', async (event) => {
   const target = event.target as HTMLElement;
   const copy = target.closest<HTMLButtonElement>('[data-copy-link]');
@@ -63,15 +64,128 @@ document.addEventListener('click', async (event) => {
     }
     return;
   }
-  if (target.closest('[data-newsletter-open]')) {
-    // On the newsletter pages the form is already there: let the link navigate instead of stacking a modal on it.
-    if (location.pathname.startsWith('/newsletter/')) return;
-    event.preventDefault();
-    openModal();
+  if (target.closest('[data-issues-open]')) {
+    setSheet(true);
+  } else if (target.closest('[data-issues-close]')) {
+    setSheet(false);
+  } else if (target.closest('[data-newsletter-open]')) {
+    // On the newsletter page the form is right there on wide screens: take the reader to it instead of stacking a modal.
+    const inline = document.querySelector<HTMLInputElement>('.nl-masthead input[type="email"]');
+    if (inline && inline.offsetParent !== null) {
+      event.preventDefault();
+      inline.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      inline.focus({ preventScroll: true });
+    } else if (inline || !location.pathname.startsWith('/newsletter/')) {
+      // A phone (the form is folded away) or any other page: the modal. The confirm and unsubscribe pages just navigate.
+      event.preventDefault();
+      openModal();
+    }
   } else if (target.closest('[data-newsletter-close]') || target === modal()) {
     closeModal();
   }
+}, true);
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && document.querySelector('[data-nl].is-sheet-open')) setSheet(false);
 });
+
+// ---- Issue list: sort, date filter, and the phone's issue sheet ------------------------------------------------
+
+/** On a phone the issue list is a sheet that slides up from the bottom bar. */
+function setSheet(open: boolean) {
+  const wrap = document.querySelector<HTMLElement>('[data-nl]');
+  if (!wrap) return;
+  wrap.classList.toggle('is-sheet-open', open);
+  wrap.querySelector<HTMLElement>('.nl-backdrop')!.hidden = !open;
+  const opener = wrap.querySelector<HTMLElement>('[data-issues-open]');
+  opener?.setAttribute('aria-expanded', String(open));
+  if (open) wrap.querySelector<HTMLElement>('.nl-list a')?.focus();
+  else opener?.focus();
+}
+
+interface View {
+  sort: 'desc' | 'asc';
+  from: string;
+  to: string;
+}
+const VIEW_KEY = 'newsletter:issues-view';
+const DEFAULT_VIEW: View = { sort: 'desc', from: '', to: '' };
+
+const loadView = (): View => {
+  try {
+    return { ...DEFAULT_VIEW, ...JSON.parse(sessionStorage.getItem(VIEW_KEY) ?? '{}') };
+  } catch {
+    return { ...DEFAULT_VIEW };
+  }
+};
+
+const setupIssueList = () => {
+  const nav = document.querySelector<HTMLElement>('.nl-list');
+  const list = nav?.querySelector('ol');
+  if (!nav || !list) return;
+
+  const toggle = nav.querySelector<HTMLButtonElement>('[data-filter-toggle]')!;
+  const panel = nav.querySelector<HTMLElement>('.nl-filter-panel')!;
+  const count = nav.querySelector<HTMLElement>('[data-count]')!;
+  const result = nav.querySelector<HTMLElement>('[data-result]')!;
+  const none = nav.querySelector<HTMLElement>('[data-none]')!;
+  const from = panel.querySelector<HTMLInputElement>('input[name="from"]')!;
+  const to = panel.querySelector<HTMLInputElement>('input[name="to"]')!;
+  const sorts = [...panel.querySelectorAll<HTMLInputElement>('input[name="nl-sort"]')];
+  const items = [...list.children] as HTMLElement[];
+  const view = loadView();
+
+  const apply = () => {
+    const direction = view.sort === 'asc' ? 1 : -1;
+    const ordered = [...items].sort(
+      (a, b) => direction * (a.dataset.date!.localeCompare(b.dataset.date!) || Number(a.dataset.issue) - Number(b.dataset.issue)),
+    );
+    let shown = 0;
+    for (const item of ordered) {
+      list.append(item);
+      const day = item.dataset.date!;
+      item.hidden = (!!view.from && day < view.from) || (!!view.to && day > view.to);
+      if (!item.hidden) shown++;
+    }
+    const filtered = shown !== items.length;
+    count.textContent = filtered ? `${shown} of ${items.length}` : String(items.length);
+    result.textContent = filtered ? `Showing ${shown} of ${items.length}` : '';
+    none.hidden = shown > 0 || items.length === 0;
+    toggle.dataset.active = String(filtered || view.sort !== 'desc');
+    try {
+      sessionStorage.setItem(VIEW_KEY, JSON.stringify(view));
+    } catch {
+      // Not remembered across pages: the list simply opens in its default order.
+    }
+  };
+
+  from.value = view.from;
+  to.value = view.to;
+  for (const radio of sorts) radio.checked = radio.value === view.sort;
+
+  panel.addEventListener('change', () => {
+    view.sort = sorts.find((radio) => radio.checked)?.value === 'asc' ? 'asc' : 'desc';
+    view.from = from.value;
+    view.to = to.value;
+    apply();
+  });
+  panel.querySelector('[data-filter-reset]')!.addEventListener('click', () => {
+    Object.assign(view, DEFAULT_VIEW);
+    from.value = to.value = '';
+    for (const radio of sorts) radio.checked = radio.value === 'desc';
+    apply();
+  });
+  toggle.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute('aria-expanded', String(!panel.hidden));
+  });
+  // Coming back with a filter already set: show the panel so it is clear why some issues are missing.
+  if (view.sort !== 'desc' || view.from || view.to) {
+    panel.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+  }
+  apply();
+};
 
 let stopPrompt: (() => void) | undefined;
 
@@ -158,6 +272,7 @@ const setup = () => {
     });
   }
 
+  setupIssueList();
   schedulePrompt();
 };
 

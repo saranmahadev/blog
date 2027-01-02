@@ -1,8 +1,8 @@
 ---
 import { render } from 'astro:content';
 import SubscribeForm from './SubscribeForm.astro';
-import { issueLabel, issuePath, type Issue } from '../lib/newsletters';
-import { formatDate, readingTime, toneFor } from '../lib/posts';
+import { issueLabel, issuePath, issueTone, type Issue } from '../lib/newsletters';
+import { formatDate, readingTime } from '../lib/posts';
 import { SITE } from '../lib/site';
 
 interface Props {
@@ -14,10 +14,13 @@ interface Props {
 
 const { issues, current } = Astro.props;
 const Content = current ? (await render(current)).Content : undefined;
-const tone = current ? toneFor(current.id) : 'tone-2';
+const tone = current ? issueTone(current) : 'tone-2';
+const day = (issue: Issue) => issue.data.publishedAt.toISOString().slice(0, 10);
+// Bounds for the date filter: the oldest and newest issue.
+const days = issues.map(day).sort();
 ---
 
-<div class="shell nl-inbox-wrap">
+<div class="shell nl-inbox-wrap" data-nl>
   <div class="nl-inbox">
     <div class="nl-side">
      <div class="nl-side-sticky">
@@ -29,15 +32,38 @@ const tone = current ? toneFor(current.id) : 'tone-2';
         <SubscribeForm id="newsletter-inbox-email" variant="compact" />
       </section>
 
-      <nav class="nl-list" aria-label="All issues">
-        <h2 class="nl-list-title">Issues <span>{issues.length}</span></h2>
+      <nav class="nl-list" id="nl-issues" aria-label="All issues">
+        <div class="nl-list-head">
+          <h2 class="nl-list-title">Issues <span data-count>{issues.length}</span></h2>
+          <button class="nl-filter" type="button" aria-expanded="false" aria-controls="nl-filter-panel" aria-label="Filter and sort issues" data-filter-toggle>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.2V19l-4 1.6v-8.4L4 5Z"></path></svg>
+          </button>
+          <button class="nl-sheet-close" type="button" data-issues-close>Close</button>
+        </div>
+
+        <div class="nl-filter-panel" id="nl-filter-panel" hidden>
+          <fieldset class="nl-sort">
+            <legend>Sort</legend>
+            <label><input type="radio" name="nl-sort" value="desc" checked /><span>Newest first</span></label>
+            <label><input type="radio" name="nl-sort" value="asc" /><span>Oldest first</span></label>
+          </fieldset>
+          <div class="nl-dates">
+            <label>From <input type="date" name="from" min={days[0]} max={days.at(-1)} /></label>
+            <label>To <input type="date" name="to" min={days[0]} max={days.at(-1)} /></label>
+          </div>
+          <div class="nl-filter-foot">
+            <span class="nl-result" data-result aria-live="polite"></span>
+            <button type="button" data-filter-reset>Reset</button>
+          </div>
+        </div>
+
         {
           issues.length > 0 ? (
             <ol>
               {issues.map((issue) => (
-                <li>
+                <li data-date={day(issue)} data-issue={issue.data.issue}>
                   <a href={issuePath(issue)} aria-current={current?.id === issue.id ? 'page' : undefined}>
-                    <span class={`nl-num ${toneFor(issue.id)}`} aria-hidden="true">{String(issue.data.issue).padStart(3, '0')}</span>
+                    <span class={`nl-num ${issueTone(issue)}`} aria-hidden="true">{String(issue.data.issue).padStart(3, '0')}</span>
                     <span class="nl-item">
                       <span class="nl-item-title">{issue.data.title}</span>
                       <span class="nl-item-line">{issue.data.preheader ?? issue.data.description}</span>
@@ -53,6 +79,7 @@ const tone = current ? toneFor(current.id) : 'tone-2';
             <p class="nl-list-empty">No issues yet.</p>
           )
         }
+        <p class="nl-list-empty" data-none hidden>No issues in this range.</p>
       </nav>
      </div>
     </div>
@@ -82,7 +109,6 @@ const tone = current ? toneFor(current.id) : 'tone-2';
                 <button class="nl-action" type="button" data-copy-link>Copy link</button>
               </div>
             </div>
-            <p class="lede">{current.data.description}</p>
             <div class="prose"><Content /></div>
           </div>
         </article>
@@ -90,10 +116,18 @@ const tone = current ? toneFor(current.id) : 'tone-2';
         <article class="nl-read nl-read-empty">
           <div class="nl-read-body">
             <h1>The first issue is on its way.</h1>
-            <p class="lede">Subscribe on the left and it will arrive in your inbox, with a new issue every week after that.</p>
+            <p class="lede">Subscribe and it will arrive in your inbox, with a new issue every week after that.</p>
           </div>
         </article>
       )
     }
   </div>
+
+  <div class="nl-bar">
+    <button class="nl-bar-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="nl-issues" data-issues-open>
+      All issues <span>{issues.length}</span>
+    </button>
+    <button class="nl-bar-button nl-bar-primary" type="button" data-newsletter-open>Subscribe</button>
+  </div>
+  <div class="nl-backdrop" data-issues-close hidden></div>
 </div>

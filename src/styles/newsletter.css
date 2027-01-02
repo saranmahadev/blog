@@ -440,11 +440,18 @@
   flex: 1;
 }
 
+.nl-list-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 0.5rem 1.25rem;
+}
+
 .nl-list-title {
   display: flex;
-  justify-content: space-between;
+  flex: 1;
+  gap: 0.5rem;
   margin: 0;
-  padding: 1rem 1.25rem 0.6rem;
   font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -452,6 +459,201 @@
 
 .nl-list-title span {
   color: var(--text-muted);
+}
+
+/* The filter and sort control: one funnel button, shown only when scripts are running. */
+.nl-filter {
+  display: none;
+  position: relative;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 2px solid var(--foreground);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.js .nl-filter {
+  display: grid;
+}
+
+.nl-filter:hover,
+.nl-filter[aria-expanded='true'] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.nl-filter:focus-visible,
+.nl-sheet-close:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.nl-filter svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+/* A dot when a filter or a non-default order is in effect. */
+.nl-filter[data-active='true']::after {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--accent);
+  content: '';
+}
+
+.nl-sheet-close {
+  display: none;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--foreground);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nl-filter-panel {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0.25rem 1rem 0.75rem;
+  padding: 1rem;
+  border: 2px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--surface);
+}
+
+.nl-filter-panel[hidden] {
+  display: none;
+}
+
+.nl-sort {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.nl-sort legend,
+.nl-dates label {
+  margin-bottom: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nl-sort legend {
+  grid-column: 1 / -1;
+  padding: 0;
+}
+
+.nl-sort label {
+  position: relative;
+}
+
+.nl-sort input {
+  position: absolute;
+  opacity: 0;
+}
+
+.nl-sort span {
+  display: block;
+  padding: 0.5rem 0.4rem;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.nl-sort input:checked + span {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.nl-sort input:focus-visible + span {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.nl-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.nl-dates label {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+}
+
+.nl-dates input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.45rem 0.5rem;
+  border: 2px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.nl-dates input:focus-visible {
+  border-color: var(--foreground);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.nl-filter-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  font-size: 0.82rem;
+}
+
+.nl-result {
+  color: var(--text-muted);
+}
+
+.nl-filter-foot button {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
 .nl-list ol {
@@ -634,6 +836,107 @@
   line-height: 1;
 }
 
+/* ---- Email-style elements inside an issue -------------------------------------------------------------------- */
+/* Plain HTML an email can carry too: a stat row, a callout, a button, a quote, a P.S. */
+
+.prose .nl-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .nl-stats li {
+  margin: 0;
+  padding: 1rem 0.6rem;
+  border: 2px solid var(--foreground);
+  border-radius: 0.9rem;
+  text-align: center;
+}
+
+.prose .nl-stats li::marker {
+  content: none;
+}
+
+.prose .nl-stats strong {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: clamp(1.25rem, 3.4vw, 1.9rem);
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+
+.prose .nl-stats span {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.prose .nl-callout {
+  margin: 2rem 0;
+  padding: 1.15rem 1.35rem;
+  border-radius: 0.9rem;
+  background: var(--cover-bg);
+  color: var(--cover-fg);
+}
+
+.prose .nl-callout p {
+  margin: 0;
+}
+
+.prose .nl-callout-title {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.prose blockquote cite {
+  display: block;
+  margin-top: 0.6rem;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-style: normal;
+}
+
+.prose blockquote cite::before {
+  content: '\2014\00a0';
+}
+
+.prose a.nl-button {
+  display: inline-block;
+  padding: 0.8rem 1.5rem;
+  border: 2px solid var(--foreground);
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-family: var(--font-ui);
+  font-weight: 800;
+  text-decoration: none;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.prose a.nl-button:hover {
+  background: transparent;
+  color: var(--foreground);
+}
+
+.prose .nl-ps {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border);
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
 /* ---- Small screens ------------------------------------------------------------------------------------------ */
 
 @media (max-width: 52rem) {
@@ -643,11 +946,24 @@
   }
 }
 
-/* One column: subscribe first, then the open issue, then the other issues. */
+/*
+  Phones and tablets. The open issue is the page. A slim intro sits above it, the form folds into the Subscribe
+  button, and the list of issues (with its filter) slides up as a sheet from a bar at the bottom. Without scripts
+  nothing folds away: the form stays, and the list sits below the issue.
+*/
 @media (max-width: 56rem) {
+  .nl-inbox-wrap {
+    padding-block: 1rem 5.5rem;
+  }
+
   .nl-inbox {
     display: flex;
     flex-direction: column;
+    gap: 0.75rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
   }
 
   .nl-side,
@@ -657,17 +973,150 @@
 
   .nl-masthead {
     order: 1;
+    padding: 1.1rem 1.25rem 1.25rem;
+    border-radius: var(--radius);
+  }
+
+  .nl-headline {
+    margin-bottom: 0.4rem;
+    font-size: 1.75rem;
+  }
+
+  .nl-masthead .nl-text {
+    font-size: 0.95rem;
+  }
+
+  .nl-cadence {
+    margin: 0.8rem 0 0;
+  }
+
+  .js .nl-masthead .subscribe {
+    display: none;
   }
 
   .nl-read {
     order: 2;
+    border: 2px solid var(--foreground);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: clip;
+  }
+
+  .nl-read-head {
+    min-height: 9rem;
+  }
+
+  .nl-read-head h1 {
+    font-size: clamp(1.7rem, 7.4vw, 2.5rem);
+  }
+
+  .nl-read-body {
+    padding: 1.25rem;
+  }
+
+  .nl-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .nl-actions .nl-action {
+    flex: 1;
+    padding-block: 0.55rem;
+    text-align: center;
   }
 
   .nl-list {
     order: 3;
-    border-top: 2px solid var(--foreground);
+    border: 2px solid var(--foreground);
+    border-radius: var(--radius);
     background: var(--background);
   }
+
+  /* With scripts: the list is a sheet that slides up from the bottom. */
+  .js .nl-list {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 60;
+    max-height: min(82dvh, 36rem);
+    padding-bottom: env(safe-area-inset-bottom);
+    overflow-y: auto;
+    border: 0;
+    border-top: 2px solid var(--foreground);
+    border-radius: 1.2rem 1.2rem 0 0;
+    visibility: hidden;
+    transform: translateY(105%);
+    transition: transform 220ms ease, visibility 0s linear 220ms;
+  }
+
+  .js .is-sheet-open .nl-list {
+    visibility: visible;
+    transform: none;
+    transition: transform 220ms ease;
+  }
+
+  .js .nl-sheet-close {
+    display: block;
+  }
+
+  .js .nl-filter {
+    margin-left: auto;
+  }
+
+  .js .nl-backdrop:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgb(16 13 11 / 0.6);
+  }
+
+  .js .nl-bar {
+    position: sticky;
+    bottom: 0.75rem;
+    z-index: 20;
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    padding: 0.35rem;
+    border: 2px solid var(--foreground);
+    border-radius: 999px;
+    background: var(--background);
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.2);
+  }
+
+  .nl-bar-button {
+    flex: 1;
+    padding: 0.7rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .nl-bar-button span {
+    margin-left: 0.35rem;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: var(--surface-strong);
+    font-size: 0.75rem;
+  }
+
+  .nl-bar-primary {
+    background: var(--foreground);
+    color: var(--background);
+  }
+
+  .nl-bar-button:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Desktop: the phone's bottom bar does not exist. */
+.nl-bar {
+  display: none;
 }
 
 @media (max-width: 32rem) {
@@ -679,14 +1128,22 @@
     padding: 0 0.75rem;
   }
 
-  .nl-actions {
-    margin-left: 0;
+  .prose .nl-stats {
+    gap: 0.5rem;
+  }
+
+  .prose .nl-stats li {
+    padding-inline: 0.35rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .nl-modal[open] {
     animation: none;
+  }
+
+  .js .nl-list {
+    transition: none;
   }
 }
 
@@ -697,6 +1154,8 @@
   .nl-footer-band,
   .nl-side,
   .nl-actions,
+  .nl-bar,
+  .nl-backdrop,
   .subscribe-button {
     display: none;
   }
