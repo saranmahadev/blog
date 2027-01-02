@@ -1,5 +1,5 @@
 /*
-  Newsletter: sign-up form, header button, call-out card, slim strip, modal, landing page and archive.
+  Newsletter: sign-up form, header button, call-out card, slim strip, modal and the two-pane newsletter page.
   Same language as the rest of the site: bold tone bands, pill buttons, uppercase labels. Colours come from
   tokens.css; a tone class (tone-0 ...) supplies --cover-bg and --cover-fg to anything on a coloured band.
 */
@@ -185,7 +185,7 @@
   font-weight: 700;
 }
 
-/* ---- Call-out card (bottom of posts, above the footer, archive, issues) ------------------------------------ */
+/* ---- Call-out card (bottom of posts and above the footer) --------------------------------------------------- */
 
 .nl-footer-band {
   padding-top: 3rem;
@@ -214,10 +214,6 @@
 
 .nl-card-form .nl-links {
   margin-top: 0.9rem;
-}
-
-.nl-archive-cta {
-  margin-top: 3rem;
 }
 
 /* ---- Slim strip (top of posts) ------------------------------------------------------------------------------ */

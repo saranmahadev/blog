@@ -94,16 +94,6 @@
     ],
     "redirects": [
       {
-        "source": "/newsletter/archive",
-        "destination": "/newsletter/",
-        "type": 301
-      },
-      {
-        "source": "/newsletter/archive/",
-        "destination": "/newsletter/",
-        "type": 301
-      },
-      {
         "source": "/feed",
         "destination": "/rss.xml",
         "type": 301

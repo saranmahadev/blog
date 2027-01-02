@@ -1,7 +1,7 @@
 ---
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import NewsletterInbox from '../../../components/NewsletterInbox.astro';
-import { getIssues, issuePath } from '../../../lib/newsletters';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterInbox from '../../components/NewsletterInbox.astro';
+import { getIssues, issuePath } from '../../lib/newsletters';
 
 export async function getStaticPaths() {
   const issues = await getIssues();
