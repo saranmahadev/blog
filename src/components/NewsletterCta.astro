@@ -8,11 +8,14 @@ interface Props {
   variant?: 'card' | 'strip';
   heading?: string;
   text?: string;
+  /** Card only: the larger, animated version used at the end of a post. */
+  spotlight?: boolean;
 }
 
 const {
   id,
   variant = 'card',
+  spotlight = false,
   heading = 'A letter, not a feed.',
   text = 'Ideas, technology and perspectives from my universe, in your inbox. Free, and one click to leave.',
 } = Astro.props;
@@ -20,7 +23,23 @@ const {
 
 {
   variant === 'card' ? (
-    <section class="nl-card tone-0 pat-0" aria-labelledby={`${id}-heading`}>
+    <section class:list={['nl-card tone-0', spotlight ? 'nl-spotlight' : 'pat-0']} aria-labelledby={`${id}-heading`}>
+      {
+        spotlight && (
+          <div class="nl-mail" aria-hidden="true">
+            <svg viewBox="0 -14 160 134" focusable="false">
+              <rect class="m-back" x="10" y="34" width="140" height="80" rx="10" />
+              <path class="m-flap-open" d="M10 34 L80 -4 L150 34 Z" />
+              <g class="m-letter">
+                <rect class="m-paper" x="30" y="22" width="100" height="72" rx="5" />
+                <path class="m-line" d="M46 42 H114 M46 56 H114 M46 70 H88" />
+              </g>
+              <path class="m-front" d="M10 104 L10 34 L80 84 L150 34 L150 104 Q150 114 140 114 L20 114 Q10 114 10 104 Z" />
+              <path class="m-flap-closed" d="M10 34 L150 34 L80 84 Z" />
+            </svg>
+          </div>
+        )
+      }
       <div class="nl-card-copy">
         <p class="nl-kicker">The Drafted newsletter</p>
         <h2 id={`${id}-heading`}>{heading}</h2>

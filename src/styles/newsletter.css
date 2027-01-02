@@ -1137,6 +1137,405 @@
   }
 }
 
+/* ---- Spotlight card (end of a post) ---------------------------------------------------------------------------- */
+
+/*
+  A larger, livelier version of the call-out card: one big pill holds the email field and the button, an envelope
+  floats beside the copy and opens as you reach for the form, and two soft shapes drift behind. Motion is
+  transform and opacity only, and all of it is switched off for people who prefer reduced motion.
+*/
+
+.nl-spotlight {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'copy mail'
+    'form form';
+  gap: 2rem 3rem;
+  padding: clamp(1.75rem, 5vw, 3.5rem);
+  isolation: isolate;
+}
+
+.nl-spotlight .nl-card-copy {
+  grid-area: copy;
+}
+
+.nl-spotlight .nl-mail {
+  grid-area: mail;
+}
+
+.nl-spotlight .nl-card-form {
+  grid-area: form;
+}
+
+/* Two soft shapes behind everything. */
+.nl-spotlight::before,
+.nl-spotlight::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--cover-pat);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.nl-spotlight::before {
+  top: -9rem;
+  right: -7rem;
+  width: 22rem;
+  height: 22rem;
+}
+
+.nl-spotlight::after {
+  bottom: -6rem;
+  left: 38%;
+  width: 13rem;
+  height: 13rem;
+  opacity: 0.09;
+}
+
+.nl-spotlight .nl-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.nl-spotlight .nl-kicker::before {
+  content: '';
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.nl-spotlight h2 {
+  max-width: 14ch;
+  font-size: clamp(2.2rem, 5.2vw, 3.75rem);
+}
+
+/* A short rule under the heading. */
+.nl-spotlight h2::after {
+  content: '';
+  display: block;
+  width: 4.5rem;
+  height: 0.35rem;
+  margin-top: 1.1rem;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: left center;
+}
+
+.nl-spotlight .nl-text {
+  max-width: 34rem;
+  font-size: 1.2rem;
+}
+
+/* The form: one big pill with the field and the button inside it. */
+.nl-spotlight .subscribe {
+  max-width: 42rem;
+}
+
+.nl-spotlight .subscribe-row {
+  gap: 0.5rem;
+  padding: 0.45rem;
+  border: 2px solid var(--chocolate-900);
+  border-radius: 999px;
+  background: var(--milk-100);
+  box-shadow: 0 0.6rem 1.6rem color-mix(in srgb, var(--chocolate-900) 28%, transparent);
+}
+
+.nl-spotlight .subscribe-row:focus-within {
+  box-shadow: 0 0.9rem 2.2rem color-mix(in srgb, var(--chocolate-900) 40%, transparent);
+}
+
+.nl-spotlight .subscribe input[type='email'] {
+  min-height: 3.5rem;
+  padding: 0.9rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 1.2rem;
+}
+
+.nl-spotlight .subscribe input[type='email']::placeholder {
+  color: var(--chocolate-600);
+  opacity: 1;
+}
+
+/* The pill carries the focus ring when the browser can tell us the field has it. */
+@supports selector(:has(*)) {
+  .nl-spotlight .subscribe input:focus-visible {
+    outline: none;
+  }
+
+  .nl-spotlight .subscribe-row:has(input:focus-visible) {
+    outline: 3px solid var(--chocolate-900);
+    outline-offset: 3px;
+  }
+}
+
+.nl-spotlight .subscribe button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.5rem;
+  padding: 0 1.8rem;
+  overflow: hidden;
+  font-size: 1.1rem;
+}
+
+.nl-spotlight .subscribe button::after {
+  content: '→';
+  content: '→' / '';
+}
+
+.nl-spotlight .subscribe button:hover,
+.nl-spotlight .subscribe button:focus-visible {
+  border-color: var(--chocolate-800);
+  background: var(--chocolate-800);
+  color: var(--milk-300);
+}
+
+/* A soft band of light that crosses the button now and then. */
+.nl-spotlight .subscribe button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--milk-100) 35%, transparent) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.nl-spotlight .subscribe-note {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+
+/* The envelope. The closed flap folds away and the letter rises when the card is hovered or the form is used. */
+.nl-mail {
+  width: clamp(8rem, 16vw, 11.5rem);
+}
+
+.nl-mail svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.nl-mail svg * {
+  stroke: var(--chocolate-900);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.nl-mail .m-back {
+  fill: var(--milk-500);
+}
+
+.nl-mail .m-paper {
+  fill: var(--milk-100);
+}
+
+.nl-mail .m-line {
+  fill: none;
+  stroke-opacity: 0.45;
+}
+
+.nl-mail .m-front {
+  fill: var(--milk-300);
+}
+
+.nl-mail .m-flap-closed {
+  fill: var(--milk-400);
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.nl-mail .m-flap-open {
+  fill: var(--milk-500);
+  opacity: 0;
+}
+
+.nl-mail .m-letter {
+  transform: translateY(16px);
+}
+
+.nl-spotlight:is(:hover, :focus-within) .m-letter {
+  transform: translateY(-14px);
+}
+
+.nl-spotlight:is(:hover, :focus-within) .m-flap-closed {
+  opacity: 0;
+  transform: scaleY(0);
+}
+
+.nl-spotlight:is(:hover, :focus-within) .m-flap-open {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nl-mail {
+    animation: nl-float 6s ease-in-out infinite;
+  }
+
+  .nl-mail .m-letter {
+    transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .nl-mail .m-flap-closed {
+    transition: transform 280ms ease, opacity 280ms ease;
+  }
+
+  .nl-mail .m-flap-open {
+    transition: opacity 200ms ease 90ms;
+  }
+
+  .nl-spotlight::before {
+    animation: nl-drift 16s ease-in-out infinite alternate;
+  }
+
+  .nl-spotlight::after {
+    animation: nl-drift 20s ease-in-out -6s infinite alternate-reverse;
+  }
+
+  .nl-spotlight .nl-kicker::before {
+    animation: nl-pulse 2.2s ease-out infinite;
+  }
+
+  .nl-spotlight .subscribe-row {
+    transition: box-shadow 200ms ease;
+  }
+
+  .nl-spotlight .subscribe button {
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+
+  .nl-spotlight .subscribe button::before {
+    animation: nl-sheen 5s ease-in-out 1.5s infinite;
+  }
+
+  .nl-spotlight .subscribe button::after {
+    transition: transform 180ms ease;
+  }
+
+  .nl-spotlight .subscribe button:hover::after,
+  .nl-spotlight .subscribe button:focus-visible::after {
+    transform: translateX(0.3rem);
+  }
+
+  /* Rise into place, and draw the rule, as the card scrolls into view (where the browser supports it). */
+  @supports (animation-timeline: view()) {
+    .nl-spotlight {
+      animation: nl-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+
+    .nl-spotlight h2::after {
+      animation: nl-rule linear both;
+      animation-timeline: view();
+      animation-range: entry 15% entry 70%;
+    }
+  }
+}
+
+@keyframes nl-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+
+  50% {
+    transform: translateY(-0.6rem) rotate(2deg);
+  }
+}
+
+@keyframes nl-drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+
+  to {
+    transform: translate(-2rem, 1.5rem) scale(1.08);
+  }
+}
+
+@keyframes nl-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.6rem transparent;
+  }
+}
+
+@keyframes nl-sheen {
+  0%,
+  60% {
+    transform: translateX(-120%);
+  }
+
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes nl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nl-rule {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (max-width: 52rem) {
+  .nl-spotlight {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'mail'
+      'copy'
+      'form';
+    gap: 1.5rem;
+  }
+
+  .nl-spotlight .nl-mail {
+    justify-self: start;
+    width: 7rem;
+  }
+}
+
+/* On phones the pill becomes a stack: the field on top, the button below, both still inside one shape. */
+@media (max-width: 32rem) {
+  .nl-spotlight .subscribe-row {
+    flex-direction: column;
+    padding: 0.5rem;
+    border-radius: 1.75rem;
+  }
+
+  .nl-spotlight .subscribe button {
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nl-modal[open] {
     animation: none;
