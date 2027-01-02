@@ -49,7 +49,9 @@ const lastmodFor = (url) => {
 export default defineConfig({
   site,
   // One URL per page: every internal link, canonical tag and sitemap entry ends in a slash.
-  trailingSlash: 'always',
+  // Keystatic (development only) calls its API without a trailing slash, so it needs 'ignore' to load.
+  // Production builds keep 'always', and the link and SEO audits run against that build.
+  trailingSlash: enableKeystatic ? 'ignore' : 'always',
   // Code colours come from CSS variables so they follow the Dark Chocolate tokens in both themes.
   // Same Markdown engine as before, plus a plugin that marks fully-bold paragraphs as statements.
   markdown: { processor: satteri({ hastPlugins: [statementPlugin] }), shikiConfig: { theme: 'css-variables' } },
