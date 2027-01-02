@@ -6,41 +6,7 @@ import { formatDate, toneFor } from '../../lib/posts';
 
 const issues = (await getIssues()).slice(0, 3);
 const description =
-  'The Drafted newsletter: ideas on technology and engineering from Saran Mahadev, straight to your inbox. Free, and one click to leave.';
-
-const promises = [
-  {
-    title: 'Written for the inbox',
-    text: 'Every issue is its own piece of writing, designed for email. It is not a list of links to new posts.',
-  },
-  {
-    title: 'Kept in the archive',
-    text: 'Each issue is also published on the site, so you can reread it, share it, or read what you missed.',
-  },
-  {
-    title: 'Easy to leave',
-    text: 'One click unsubscribes you from any email. Replies go straight to my inbox, and I read them.',
-  },
-];
-
-const questions = [
-  {
-    q: 'How often will I hear from you?',
-    a: 'When an issue is ready. There is no fixed schedule, and nothing is sent just to keep a streak going.',
-  },
-  {
-    q: 'Is this the same as the blog?',
-    a: 'No. Blog posts stay on the site and in the RSS feed. The newsletter has its own issues, with its own voice and design.',
-  },
-  {
-    q: 'What happens to my address?',
-    a: 'It is used to send you the newsletter and nothing else. The privacy policy covers what is stored and how to have it removed.',
-  },
-  {
-    q: 'I would rather use a feed reader.',
-    a: 'The blog has an RSS feed for that. The newsletter is a separate thing, so it will not be in it.',
-  },
-];
+  'The Drafted newsletter: ideas on technology and engineering from Saran Mahadev, straight to your inbox every week. Free, and one click to leave.';
 ---
 
 <BaseLayout
@@ -58,23 +24,10 @@ const questions = [
       <p class="nl-lede">
         Ideas on technology and engineering, straight to your inbox. Free, and one click to leave.
       </p>
+      <p class="nl-cadence">Weekly we release an issue.</p>
       <div class="nl-hero-form">
         <SubscribeForm id="newsletter-page-email" />
       </div>
-    </section>
-
-    <section class="nl-section" aria-labelledby="nl-promise-heading">
-      <h2 class="section-label" id="nl-promise-heading">What you get</h2>
-      <ul class="nl-promises">
-        {
-          promises.map((item, index) => (
-            <li class={`nl-promise tone-${[4, 2, 5][index]}`}>
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </li>
-          ))
-        }
-      </ul>
     </section>
 
     <section class="nl-section" aria-labelledby="nl-latest-heading">
@@ -100,18 +53,6 @@ const questions = [
         )
       }
       {issues.length > 0 && <a class="more-link" href="/newsletter/archive/">Browse the newsletter archive →</a>}
-    </section>
-
-    <section class="nl-section nl-faq" aria-labelledby="nl-faq-heading">
-      <h2 class="section-label" id="nl-faq-heading">Questions</h2>
-      {
-        questions.map((item) => (
-          <details>
-            <summary>{item.q}</summary>
-            <p>{item.a}</p>
-          </details>
-        ))
-      }
     </section>
   </div>
 </BaseLayout>

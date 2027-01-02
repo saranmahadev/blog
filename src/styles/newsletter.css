@@ -277,23 +277,23 @@
 
 /* ---- Header button ------------------------------------------------------------------------------------------- */
 
+/* Same shape, border and weight as the Search pill next to it; inverted so it reads as the one call to action. */
 .subscribe-button {
   display: inline-flex;
   align-items: center;
   height: 2.25rem;
   padding: 0 1rem;
-  border: 2px solid var(--primary);
+  border: 2px solid var(--foreground);
   border-radius: 999px;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--foreground);
+  color: var(--background);
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition: background 120ms ease, color 120ms ease;
 }
 
 .subscribe-button:hover {
-  border-color: var(--foreground);
   background: transparent;
   color: var(--foreground);
 }
@@ -396,42 +396,24 @@
   line-height: 0.92;
 }
 
+/* The cadence, as a quiet ink-on-band chip under the lede. */
+.nl-cadence {
+  display: inline-block;
+  margin: 1.25rem 0 0;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
 .nl-hero-form {
-  margin-top: 2rem;
+  margin-top: 1.75rem;
 }
 
 .nl-section {
   margin-top: 3.5rem;
-}
-
-.nl-promises {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 1.25rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.nl-promise {
-  padding: 1.5rem;
-  border-radius: var(--radius);
-  background: var(--cover-bg);
-  color: var(--cover-fg);
-}
-
-.nl-promise h3 {
-  margin: 0 0 0.6rem;
-  font-size: 1.3rem;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-}
-
-.nl-promise p {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 1rem;
-  line-height: 1.5;
 }
 
 .nl-issues {
@@ -508,47 +490,6 @@
   color: var(--text-muted);
 }
 
-.nl-faq details {
-  max-width: 44rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.nl-faq summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 0;
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-}
-
-.nl-faq summary::-webkit-details-marker {
-  display: none;
-}
-
-.nl-faq summary::after {
-  flex: none;
-  content: '+';
-  font-size: 1.4rem;
-  line-height: 1;
-}
-
-.nl-faq details[open] summary::after {
-  content: '\2212';
-}
-
-.nl-faq summary:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.nl-faq details p {
-  margin: 0 0 1.1rem;
-  color: var(--text-secondary);
-}
-
 .nl-back {
   margin: 0 0 3rem;
   font-weight: 700;
@@ -560,10 +501,6 @@
   .nl-card {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
-  }
-
-  .nl-promises {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
