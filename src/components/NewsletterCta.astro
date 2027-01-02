@@ -1,0 +1,47 @@
+---
+import SubscribeForm from './SubscribeForm.astro';
+
+interface Props {
+  /** Unique per page: used for the input id and the heading id. */
+  id: string;
+  /** `card` is the full call-out; `strip` is the slim version that sits at the top of a post. */
+  variant?: 'card' | 'strip';
+  heading?: string;
+  text?: string;
+}
+
+const {
+  id,
+  variant = 'card',
+  heading = 'A letter, not a feed.',
+  text = 'The Drafted newsletter is written for the inbox: its own issues on AI, software and systems, by Saran Mahadev.',
+} = Astro.props;
+---
+
+{
+  variant === 'card' ? (
+    <section class="nl-card tone-0 pat-0" aria-labelledby={`${id}-heading`}>
+      <div class="nl-card-copy">
+        <p class="nl-kicker">The Drafted newsletter</p>
+        <h2 id={`${id}-heading`}>{heading}</h2>
+        <p class="nl-text">{text}</p>
+      </div>
+      <div class="nl-card-form">
+        <SubscribeForm id={`${id}-email`} variant="compact" />
+        <p class="nl-links">
+          <a href="/newsletter/">What you get</a>
+          <span aria-hidden="true">·</span>
+          <a href="/newsletter/archive/">Read past issues</a>
+        </p>
+      </div>
+    </section>
+  ) : (
+    <aside class="nl-strip" aria-labelledby={`${id}-heading`}>
+      <p class="nl-strip-text">
+        <strong id={`${id}-heading`}>Get the newsletter.</strong>
+        <span>Its own issues on AI, software and systems, in your inbox.</span>
+      </p>
+      <SubscribeForm id={`${id}-email`} variant="compact" />
+    </aside>
+  )
+}

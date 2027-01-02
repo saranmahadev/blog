@@ -48,4 +48,23 @@ const legal = defineCollection({
   }),
 });
 
-export const collections = { posts, series, legal };
+// Newsletter issues are their own writing, not a digest of blog posts. Each is archived on the site
+// and sent to subscribers. An issue stays private (and is never sent) until `draft: false`.
+const newsletters = defineCollection({
+  loader: glob({
+    base: './src/content/newsletters',
+    pattern: '**/*.{md,mdx}',
+  }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    // Issue number: shown as "Issue 001" and used to order the archive.
+    issue: z.number().int().positive(),
+    publishedAt: z.coerce.date(),
+    // The line inbox apps show after the subject.
+    preheader: z.string().max(110).nullish(),
+    draft: z.boolean().default(true),
+  }),
+});
+
+export const collections = { posts, series, legal, newsletters };

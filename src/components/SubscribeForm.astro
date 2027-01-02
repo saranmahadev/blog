@@ -2,20 +2,27 @@
 interface Props {
   /** Unique per page: ties the label to the input. */
   id?: string;
+  /** `compact` hides the visible label and shortens the note, for cards, strips and the modal. */
+  variant?: 'full' | 'compact';
 }
-const { id = 'subscribe-email' } = Astro.props;
+const { id = 'subscribe-email', variant = 'full' } = Astro.props;
 ---
 
-<form class="subscribe" method="post" action="/api/subscribe" data-subscribe data-astro-reload>
-  <label class="subscribe-label" for={id}>Email address</label>
+<form class:list={['subscribe', { 'subscribe-compact': variant === 'compact' }]} method="post" action="/api/subscribe" data-subscribe data-astro-reload>
+  <label class:list={['subscribe-label', { 'visually-hidden': variant === 'compact' }]} for={id}>Email address</label>
   <div class="subscribe-row">
     <input id={id} type="email" name="email" required autocomplete="email" inputmode="email" placeholder="you@example.com" />
     <button type="submit">Subscribe</button>
   </div>
   <input class="subscribe-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-  <p class="subscribe-note">
-    A short email when a new post is published, and nothing else. Unsubscribe in one click. See the
-    <a href="/privacy/">privacy policy</a>.
-  </p>
+  {
+    variant === 'full' ? (
+      <p class="subscribe-note">
+        Free, in your inbox, and one click to leave. See the <a href="/privacy/">privacy policy</a>.
+      </p>
+    ) : (
+      <p class="subscribe-note">Free. One click to unsubscribe.</p>
+    )
+  }
   <p class="subscribe-message" role="alert" data-message hidden></p>
 </form>

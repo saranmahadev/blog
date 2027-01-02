@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostRow from '../../components/PostRow.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import SeriesNav from '../../components/SeriesNav.astro';
+import NewsletterCta from '../../components/NewsletterCta.astro';
 import { getRelated, tagSlug } from '../../lib/content';
 import { articleNode, citationsFrom, wordCount } from '../../lib/seo';
 import { postMarkdownPath, postPath } from '../../lib/markdown';
@@ -95,11 +96,20 @@ const headline = post.data.seoTitle ?? post.data.title;
         <button class="copy-link" type="button">Copy link</button>
       </div>
 
+      <NewsletterCta variant="strip" id="post-top-cta" />
+
       <SeriesNav post={post} variant="top" />
 
       <div class="prose"><Content /></div>
 
       <SeriesNav post={post} variant="end" />
+
+      <NewsletterCta
+        id="post-end-cta"
+        heading="Enjoyed this? There is more in the letter."
+        text="The newsletter carries its own issues on AI, software and systems, written for the inbox. One click to leave whenever you like."
+      />
+      <span data-newsletter-prompt hidden></span>
 
       <footer class="article-footer">
         {post.data.tags.length > 0 && (
