@@ -1,0 +1,99 @@
+---
+import { render } from 'astro:content';
+import SubscribeForm from './SubscribeForm.astro';
+import { issueLabel, issuePath, type Issue } from '../lib/newsletters';
+import { formatDate, readingTime, toneFor } from '../lib/posts';
+import { SITE } from '../lib/site';
+
+interface Props {
+  /** Every published issue, newest first. */
+  issues: Issue[];
+  /** The issue open in the reading pane; the newest one on /newsletter/. */
+  current?: Issue;
+}
+
+const { issues, current } = Astro.props;
+const Content = current ? (await render(current)).Content : undefined;
+const tone = current ? toneFor(current.id) : 'tone-2';
+---
+
+<div class="shell nl-inbox-wrap">
+  <div class="nl-inbox">
+    <div class="nl-side">
+     <div class="nl-side-sticky">
+      <section class="nl-masthead tone-0 pat-0" aria-label="Subscribe to the newsletter">
+        <p class="nl-kicker">The Drafted newsletter</p>
+        <p class="nl-headline">A letter, not a feed.</p>
+        <p class="nl-text">Ideas, technology and perspectives from my universe, in your inbox.</p>
+        <p class="nl-cadence">A new issue, every week</p>
+        <SubscribeForm id="newsletter-inbox-email" variant="compact" />
+      </section>
+
+      <nav class="nl-list" aria-label="All issues">
+        <h2 class="nl-list-title">Issues <span>{issues.length}</span></h2>
+        {
+          issues.length > 0 ? (
+            <ol>
+              {issues.map((issue) => (
+                <li>
+                  <a href={issuePath(issue)} aria-current={current?.id === issue.id ? 'page' : undefined}>
+                    <span class={`nl-num ${toneFor(issue.id)}`} aria-hidden="true">{String(issue.data.issue).padStart(3, '0')}</span>
+                    <span class="nl-item">
+                      <span class="nl-item-title">{issue.data.title}</span>
+                      <span class="nl-item-line">{issue.data.preheader ?? issue.data.description}</span>
+                      <time class="nl-item-date" datetime={issue.data.publishedAt.toISOString()}>
+                        {formatDate(issue.data.publishedAt)}
+                      </time>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p class="nl-list-empty">No issues yet.</p>
+          )
+        }
+      </nav>
+     </div>
+    </div>
+
+    {
+      current && Content ? (
+        <article class="nl-read">
+          <header class={`nl-read-head ${tone} pat-1`}>
+            <span class="label label-inverse">{issueLabel(current)}</span>
+            <h1>{current.data.title}</h1>
+          </header>
+          <div class="nl-read-body">
+            <div class="nl-from">
+              <span class="avatar" aria-hidden="true">SM</span>
+              <p>
+                <strong>{SITE.author.name}</strong>
+                <span class="meta">
+                  <span>to you</span>
+                  <span aria-hidden="true">·</span>
+                  <time datetime={current.data.publishedAt.toISOString()}>{formatDate(current.data.publishedAt, 'long')}</time>
+                  <span aria-hidden="true">·</span>
+                  <span>{readingTime(current.body)} min read</span>
+                </span>
+              </p>
+              <div class="nl-actions">
+                <a class="nl-action" href={`mailto:${SITE.email}?subject=${encodeURIComponent(`Re: ${current.data.title}`)}`}>Reply</a>
+                <button class="nl-action" type="button" data-copy-link>Copy link</button>
+              </div>
+            </div>
+            <p class="lede">{current.data.description}</p>
+            <div class="prose"><Content /></div>
+          </div>
+        </article>
+      ) : (
+        <article class="nl-read nl-read-empty">
+          <div class="nl-read-body">
+            <h1>The first issue is on its way.</h1>
+            <p class="lede">Subscribe on the left and it will arrive in your inbox, with a new issue every week after that.</p>
+          </div>
+        </article>
+      )
+    }
+  </div>
+</div>

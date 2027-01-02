@@ -50,8 +50,19 @@ const openModal = () => {
 const closeModal = () => modal()?.close();
 
 // Registered once: module scripts are not re-run when the page router swaps the body.
-document.addEventListener('click', (event) => {
+document.addEventListener('click', async (event) => {
   const target = event.target as HTMLElement;
+  const copy = target.closest<HTMLButtonElement>('[data-copy-link]');
+  if (copy) {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      copy.textContent = 'Copied';
+      window.setTimeout(() => (copy.textContent = 'Copy link'), 1600);
+    } catch {
+      copy.textContent = 'Press Ctrl+C to copy the address bar';
+    }
+    return;
+  }
   if (target.closest('[data-newsletter-open]')) {
     // On the newsletter pages the form is already there: let the link navigate instead of stacking a modal on it.
     if (location.pathname.startsWith('/newsletter/')) return;

@@ -95,10 +95,10 @@
   margin-top: 1.5rem;
 }
 
-/* ---- Anything on a coloured tone band (card, hero, modal) -------------------------------------------------- */
+/* ---- Anything on a coloured tone band (card, masthead, modal) -------------------------------------------------- */
 
 .nl-card,
-.nl-hero,
+.nl-masthead,
 .nl-modal {
   position: relative;
   overflow: hidden;
@@ -108,7 +108,7 @@
 }
 
 .nl-card a,
-.nl-hero a,
+.nl-masthead a,
 .nl-modal a {
   color: inherit;
   text-decoration: underline;
@@ -117,7 +117,7 @@
 
 /* The band colour does not change with the theme, so the controls on it use fixed ink and paper. */
 .nl-card .subscribe input[type='email'],
-.nl-hero .subscribe input[type='email'],
+.nl-masthead .subscribe input[type='email'],
 .nl-modal .subscribe input[type='email'] {
   border-color: var(--chocolate-900);
   background: var(--milk-100);
@@ -125,7 +125,7 @@
 }
 
 .nl-card .subscribe button,
-.nl-hero .subscribe button,
+.nl-masthead .subscribe button,
 .nl-modal .subscribe button {
   border-color: var(--chocolate-900);
   background: var(--chocolate-900);
@@ -133,7 +133,7 @@
 }
 
 .nl-card .subscribe button:hover,
-.nl-hero .subscribe button:hover,
+.nl-masthead .subscribe button:hover,
 .nl-modal .subscribe button:hover {
   background: transparent;
   color: var(--chocolate-900);
@@ -141,22 +141,22 @@
 
 .nl-card .subscribe input:focus-visible,
 .nl-card .subscribe button:focus-visible,
-.nl-hero .subscribe input:focus-visible,
-.nl-hero .subscribe button:focus-visible,
+.nl-masthead .subscribe input:focus-visible,
+.nl-masthead .subscribe button:focus-visible,
 .nl-modal .subscribe input:focus-visible,
 .nl-modal .subscribe button:focus-visible {
   outline-color: var(--chocolate-900);
 }
 
 .nl-card .subscribe-note,
-.nl-hero .subscribe-note,
+.nl-masthead .subscribe-note,
 .nl-modal .subscribe-note {
   color: inherit;
   opacity: 0.85;
 }
 
 .nl-card .subscribe-message,
-.nl-hero .subscribe-message,
+.nl-masthead .subscribe-message,
 .nl-modal .subscribe-message {
   color: var(--cover-fg);
 }
@@ -169,20 +169,11 @@
   text-transform: uppercase;
 }
 
-.nl-text,
-.nl-lede {
+.nl-text {
   margin: 0;
   font-family: var(--font-serif);
-  line-height: 1.45;
-}
-
-.nl-text {
   font-size: 1.1rem;
-}
-
-.nl-lede {
-  max-width: 36rem;
-  font-size: 1.3rem;
+  line-height: 1.45;
 }
 
 .nl-links {
@@ -377,122 +368,274 @@
   }
 }
 
-/* ---- Landing page ------------------------------------------------------------------------------------------- */
+/* ---- Two-pane newsletter: issue list on the left, the open issue on the right ------------------------------- */
 
-.nl-page {
-  padding-bottom: 5rem;
+.nl-inbox-wrap {
+  padding-block: 1.5rem 4rem;
 }
 
-.nl-hero {
-  margin-top: 1.5rem;
-  padding: clamp(1.75rem, 6vw, 4.5rem);
+.nl-inbox {
+  display: grid;
+  grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius);
+  background: var(--surface);
+  /* clip, not hidden: it rounds the corners without turning the frame into a scroll container, so the left pane can stick. */
+  overflow: clip;
 }
 
-.nl-hero h1 {
-  max-width: 14ch;
-  margin: 0 0 1.1rem;
-  font-size: clamp(2.9rem, 9vw, 6.5rem);
-  letter-spacing: -0.065em;
-  line-height: 0.92;
+/* The full-height column (so its background and edge run to the bottom)... */
+.nl-side {
+  border-right: 2px solid var(--foreground);
+  background: var(--background);
 }
 
-/* The cadence, as a quiet ink-on-band chip under the lede. */
+/* ...and the part of it that stays in view while the issue on the right scrolls. */
+.nl-side-sticky {
+  position: sticky;
+  top: 3.75rem;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 3.75rem);
+  overflow-y: auto;
+}
+
+/* Left pane, top: who this is from and how to subscribe. */
+.nl-masthead {
+  flex: none;
+  padding: 1.5rem;
+  border-radius: 0;
+}
+
+.nl-headline {
+  margin: 0 0 0.75rem;
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+}
+
+.nl-masthead .nl-text {
+  font-size: 1rem;
+}
+
 .nl-cadence {
   display: inline-block;
-  margin: 1.25rem 0 0;
-  padding: 0.35rem 0.8rem;
+  margin: 1rem 0 1.1rem;
+  padding: 0.3rem 0.75rem;
   border: 2px solid currentColor;
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.02em;
 }
 
-.nl-hero-form {
-  margin-top: 1.75rem;
+/* In a narrow pane the field and button stack. */
+.nl-masthead .subscribe-row {
+  flex-direction: column;
 }
 
-.nl-section {
-  margin-top: 3.5rem;
+.nl-masthead .subscribe button {
+  padding-block: 0.7rem;
 }
 
-.nl-issues {
-  display: grid;
-  gap: 1rem;
-  margin: 1.25rem 0 0;
+/* Left pane, below: every issue, newest first. */
+.nl-list {
+  flex: 1;
+}
+
+.nl-list-title {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 1rem 1.25rem 0.6rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.nl-list-title span {
+  color: var(--text-muted);
+}
+
+.nl-list ol {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.nl-issue {
+.nl-list a {
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 1.25rem;
-  padding: 1.25rem;
-  border: 2px solid var(--border);
-  border-radius: 0.9rem;
+  gap: 0.85rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--border);
+  text-decoration: none;
+  transition: background 120ms ease;
+}
+
+.nl-list a:hover {
+  background: var(--surface-elevated);
+}
+
+/* The open issue: a filled row with an accent edge. */
+.nl-list a[aria-current='page'] {
   background: var(--surface);
-  transition: border-color 120ms ease;
+  box-shadow: inset 4px 0 0 var(--accent);
 }
 
-.nl-issue:hover,
-.nl-issue:focus-within {
-  border-color: var(--foreground);
+.nl-list a:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
 }
 
-.nl-issue-number {
-  align-self: start;
-  min-width: 5.5rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: 0.4rem;
+.nl-num {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 0.5rem;
   background: var(--cover-bg);
   color: var(--cover-fg);
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.nl-issue h2,
-.nl-issue h3 {
-  margin: 0 0 0.35rem;
-  font-size: 1.3rem;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
+.nl-item {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
 }
 
-.nl-issue a {
-  text-decoration: none;
+.nl-item-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.nl-issue .stretch::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-}
-
-.nl-issue p {
-  margin: 0;
+.nl-item-line {
+  overflow: hidden;
   color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.nl-issue .meta {
-  margin: 0.6rem 0 0;
+.nl-item-date {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
-.nl-empty {
-  margin: 1.25rem 0 0;
-  padding: 1.5rem;
-  border: 2px dashed var(--border);
-  border-radius: 0.9rem;
+.nl-list-empty {
+  margin: 0;
+  padding: 0.5rem 1.25rem 1.25rem;
   color: var(--text-muted);
 }
 
-.nl-back {
-  margin: 0 0 3rem;
+/* Right pane: the open issue. */
+.nl-read {
+  min-width: 0;
+}
+
+.nl-read-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.9rem;
+  min-height: clamp(11rem, 20vw, 15rem);
+  padding: clamp(1.25rem, 3.5vw, 2.5rem);
+  background-color: var(--cover-bg);
+  color: var(--cover-fg);
+}
+
+.nl-read-head h1 {
+  max-width: 20ch;
+  margin: 0;
+  font-size: clamp(2rem, 4.6vw, 3.4rem);
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.nl-read-body {
+  max-width: var(--column);
+  padding: clamp(1.25rem, 3.5vw, 2.5rem);
+}
+
+/* Who it is from, like the header of an email. */
+.nl-from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.nl-from p {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+}
+
+.nl-from .meta {
+  margin: 0;
+}
+
+.nl-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.nl-action {
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--foreground);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8rem;
   font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.nl-action:hover {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.nl-action:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.nl-read-body .lede {
+  margin-top: 1.5rem;
+}
+
+.nl-read-body .prose {
+  margin-top: 1.5rem;
+}
+
+.nl-read-empty .nl-read-body {
+  padding-block: clamp(2rem, 8vw, 5rem);
+}
+
+.nl-read-empty h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  letter-spacing: -0.055em;
+  line-height: 1;
 }
 
 /* ---- Small screens ------------------------------------------------------------------------------------------ */
@@ -501,6 +644,33 @@
   .nl-card {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
+  }
+}
+
+/* One column: subscribe first, then the open issue, then the other issues. */
+@media (max-width: 56rem) {
+  .nl-inbox {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nl-side,
+  .nl-side-sticky {
+    display: contents;
+  }
+
+  .nl-masthead {
+    order: 1;
+  }
+
+  .nl-read {
+    order: 2;
+  }
+
+  .nl-list {
+    order: 3;
+    border-top: 2px solid var(--foreground);
+    background: var(--background);
   }
 }
 
@@ -513,13 +683,8 @@
     padding: 0 0.75rem;
   }
 
-  .nl-issue {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-  }
-
-  .nl-issue-number {
-    justify-self: start;
+  .nl-actions {
+    margin-left: 0;
   }
 }
 
@@ -534,7 +699,14 @@
   .nl-strip,
   .nl-modal,
   .nl-footer-band,
+  .nl-side,
+  .nl-actions,
   .subscribe-button {
     display: none;
+  }
+
+  .nl-inbox {
+    display: block;
+    border: 0;
   }
 }
