@@ -14,7 +14,7 @@ const {
   id,
   variant = 'card',
   heading = 'A letter, not a feed.',
-  text = 'Ideas on technology and engineering, straight to your inbox. Free, and one click to leave.',
+  text = 'Ideas, technology and perspectives from my universe, in your inbox. Free, and one click to leave.',
 } = Astro.props;
 ---
 
@@ -39,7 +39,7 @@ const {
     <aside class="nl-strip" aria-labelledby={`${id}-heading`}>
       <p class="nl-strip-text">
         <strong id={`${id}-heading`}>Get the newsletter.</strong>
-        <span>Ideas on technology and engineering, straight to your inbox.</span>
+        <span>Ideas, technology and perspectives from my universe, in your inbox.</span>
       </p>
       <SubscribeForm id={`${id}-email`} variant="compact" />
     </aside>
