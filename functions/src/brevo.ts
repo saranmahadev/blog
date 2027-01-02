@@ -32,11 +32,11 @@ const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => ESCAPES[c]!
 export function confirmationEmail(link: string): Omit<Message, 'to'> {
   const url = escapeHtml(link);
   return {
-    subject: 'Confirm your subscription to Drafted',
+    subject: 'Confirm your subscription to the Drafted newsletter',
     text: [
       'Hi,',
       '',
-      'Confirm that you want new posts from Drafted by email:',
+      'Confirm that you want the Drafted newsletter by email:',
       link,
       '',
       'The link works for 3 days. If you did not ask for this, ignore this email and nothing will be sent.',
@@ -46,7 +46,7 @@ export function confirmationEmail(link: string): Omit<Message, 'to'> {
     html: `<!doctype html><html><body style="margin:0;padding:24px;background:#f5efe5;font-family:Georgia,serif;color:#2b211b">
 <div style="max-width:520px;margin:0 auto;font-size:17px;line-height:1.6">
 <p>Hi,</p>
-<p>Confirm that you want new posts from Drafted by email:</p>
+<p>Confirm that you want the Drafted newsletter by email:</p>
 <p><a href="${url}" style="display:inline-block;padding:12px 20px;background:#2b211b;color:#f5efe5;text-decoration:none;border-radius:6px">Confirm subscription</a></p>
 <p style="font-size:14px;color:#6b5d52">The link works for 3 days. If you did not ask for this, ignore this email and nothing will be sent.</p>
 <p>Saran Mahadev</p>

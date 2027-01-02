@@ -3,6 +3,8 @@ import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import { SITE, clip } from '../lib/site';
 import { blogNode, breadcrumbNode, personNode, websiteNode, type Crumb } from '../lib/seo';
+import NewsletterCta from '../components/NewsletterCta.astro';
+import NewsletterModal from '../components/NewsletterModal.astro';
 
 interface Props {
   title: string;
@@ -43,6 +45,8 @@ const {
 } = Astro.props;
 const path = Astro.url.pathname;
 const origin = Astro.site!.origin;
+// The sign-up band above the footer: not on newsletter pages (they are the sign-up) and not under a post (it has its own).
+const showFooterCta = !path.startsWith('/newsletter/') && !(path.startsWith('/posts/') && path !== '/posts/');
 const canonical = new URL(path, Astro.site);
 const imageUrl = new URL(image, Astro.site);
 const metaDescription = clip(description);
@@ -135,6 +139,7 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
         <a href="/series/" aria-current={path.startsWith('/series') ? 'page' : undefined}>Series</a>
         <a href="/posts/" aria-current={path.startsWith('/posts') ? 'page' : undefined}>Archive</a>
       </nav>
+      <a class="subscribe-button" href="/newsletter/" data-newsletter-open>Subscribe</a>
       <button class="search-button" type="button" data-search-open aria-label="Search" aria-keyshortcuts="/ Control+K">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
         <span>Search</span>
@@ -160,6 +165,14 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
       <ol class="search-results" id="search-results"></ol>
       <p class="search-status" id="search-status" role="status"></p>
     </dialog>
+    <NewsletterModal />
+    {
+      showFooterCta && (
+        <div class="shell nl-footer-band">
+          <NewsletterCta id="footer-cta" />
+        </div>
+      )
+    }
     <footer class="site-footer">
       <div class="footer-grid">
         <div class="footer-brand">
@@ -173,6 +186,7 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
             <li><a href="/series/">Series</a></li>
             <li><a href="/topics/">Topics</a></li>
             <li><a href="/newsletter/">Newsletter</a></li>
+            <li><a href="/newsletter/archive/">Newsletter archive</a></li>
             <li><a href="/rss.xml">RSS feed</a></li>
             <li><a href="/llms.txt">For AI agents</a></li>
           </ul>
@@ -203,6 +217,7 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
       import '../scripts/search.ts';
       import '../scripts/theme.ts';
       import '../scripts/scrollables.ts';
+      import '../scripts/newsletter.ts';
     </script>
   </body>
 </html>

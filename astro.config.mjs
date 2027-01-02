@@ -59,8 +59,8 @@ export default defineConfig({
     react(),
     mdx(),
     sitemap({
-      // Transactional pages (confirm, unsubscribe, ...) are noindex and stay out of the sitemap.
-      filter: (page) => !/\/newsletter\/[^/]+\/$/.test(page),
+      // Newsletter action pages (confirm, unsubscribe, ...) are noindex and stay out of the sitemap.
+      filter: (page) => !/\/newsletter\/(?:check-email|confirm|confirmed|unsubscribe|unsubscribed)\/$/.test(page),
       serialize: (item) => {
         const lastmod = lastmodFor(item.url);
         return lastmod ? { ...item, lastmod: new Date(lastmod).toISOString() } : item;

@@ -1,0 +1,18 @@
+---
+import SubscribeForm from './SubscribeForm.astro';
+---
+
+<dialog class="nl-modal tone-0 pat-0" id="newsletter-modal" aria-labelledby="newsletter-modal-heading">
+  <button class="nl-modal-close" type="button" data-newsletter-close aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+  </button>
+  <p class="nl-kicker">The Drafted newsletter</p>
+  <h2 id="newsletter-modal-heading">Like this? Get the next one by email.</h2>
+  <p class="nl-text">Its own issues on AI, software and systems, written for the inbox. Free, and one click to leave.</p>
+  <SubscribeForm id="newsletter-modal-email" variant="compact" />
+  <p class="nl-links">
+    <a href="/newsletter/">What you get</a>
+    <span aria-hidden="true">·</span>
+    <a href="/newsletter/archive/">Read past issues</a>
+  </p>
+</dialog>

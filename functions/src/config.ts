@@ -13,7 +13,7 @@ export const TOKEN_SECRET = defineSecret('TOKEN_SECRET');
 export const WEBHOOK_SECRET = defineSecret('WEBHOOK_SECRET');
 
 /** The wording the reader agreed to, stored with each subscription as the consent record. */
-export const CONSENT_TEXT = 'Email me new posts from Drafted. I can unsubscribe at any time.';
+export const CONSENT_TEXT = 'Email me the Drafted newsletter. I can unsubscribe at any time.';
 
 export const CONFIRM_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 /** A pending subscriber can be sent another confirmation email at most this often. */

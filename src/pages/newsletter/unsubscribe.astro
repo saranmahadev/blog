@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="Unsubscribe | Drafted"
-  description="Unsubscribe from Drafted emails. You will stop receiving new posts by email as soon as you press the button."
+  description="Unsubscribe from the Drafted newsletter. You will stop receiving it by email as soon as you press the button."
   noindex
   breadcrumbs={[
     { name: 'Home', path: '/' },
@@ -27,7 +27,4 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <noscript><p class="subscribe-note">This page needs JavaScript to read the link from your email.</p></noscript>
     </div>
   </div>
-  <script>
-    import '../../scripts/newsletter.ts';
-  </script>
 </BaseLayout>

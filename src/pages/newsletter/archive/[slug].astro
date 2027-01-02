@@ -1,0 +1,81 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import NewsletterCta from '../../../components/NewsletterCta.astro';
+import { getIssues, issueLabel, issuePath } from '../../../lib/newsletters';
+import { formatDate, toneFor } from '../../../lib/posts';
+import { SITE } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  const issues = await getIssues();
+  return issues.map((issue) => ({ params: { slug: issue.id }, props: { issue } }));
+}
+
+const { issue } = Astro.props;
+const { Content } = await render(issue);
+const origin = Astro.site!.origin;
+const url = `${origin}${issuePath(issue)}`;
+const tone = toneFor(issue.id);
+---
+
+<BaseLayout
+  title={`${issue.data.title} | Drafted newsletter`}
+  description={issue.data.description}
+  type="article"
+  publishedAt={issue.data.publishedAt}
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Newsletter', path: '/newsletter/' },
+    { name: 'Archive', path: '/newsletter/archive/' },
+    { name: issue.data.title, path: issuePath(issue) },
+  ]}
+  graph={[
+    {
+      '@type': 'Article',
+      '@id': `${url}#article`,
+      url,
+      headline: issue.data.title,
+      description: issue.data.description,
+      datePublished: issue.data.publishedAt.toISOString(),
+      inLanguage: 'en',
+      author: { '@id': `${origin}/#author` },
+      publisher: { '@id': `${origin}/#author` },
+      isPartOf: { '@id': `${origin}/#website` },
+    },
+  ]}
+>
+  <article>
+    <header class="shell">
+      <div class={`band ${tone} pat-1`}>
+        <span class="label label-inverse">{issueLabel(issue)}</span>
+        <h1>{issue.data.title}</h1>
+      </div>
+    </header>
+
+    <div class="shell">
+      <div class="column article">
+        <p class="lede">{issue.data.description}</p>
+        <div class="byline">
+          <span class="avatar" aria-hidden="true">SM</span>
+          <p>
+            <strong>{SITE.author.name}</strong>
+            <span class="meta">
+              <time datetime={issue.data.publishedAt.toISOString()}>{formatDate(issue.data.publishedAt, 'long')}</time>
+              <span aria-hidden="true">·</span>
+              <span>Newsletter</span>
+            </span>
+          </p>
+        </div>
+
+        <div class="prose"><Content /></div>
+
+        <NewsletterCta
+          id="issue-cta"
+          heading="Get the next issue by email."
+          text="New issues go straight to your inbox. Free, and one click to leave."
+        />
+        <p class="nl-back"><a href="/newsletter/archive/">← All issues</a></p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

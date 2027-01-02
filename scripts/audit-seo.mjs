@@ -45,7 +45,7 @@ for (const file of pages) {
     continue;
   }
   // Newsletter action pages (confirm, unsubscribe, ...) are deliberately noindex and not in the sitemap.
-  if (noindex && /^\/newsletter\/[^/]+\/$/.test(path)) {
+  if (noindex && /^\/newsletter\/(?:check-email|confirm|confirmed|unsubscribe|unsubscribed)\/$/.test(path)) {
     if (canonical !== `${site}${path}`) fail(`${path}: canonical is ${canonical}, expected ${site}${path}`);
     continue;
   }

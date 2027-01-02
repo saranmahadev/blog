@@ -1107,3 +1107,10 @@ a.label:hover {
     display: none;
   }
 }
+
+/* Phones: the Subscribe button takes the room of Series and Archive, which stay one tap away in the footer. */
+@media (max-width: 30rem) {
+  .header-inner nav {
+    display: none;
+  }
+}
